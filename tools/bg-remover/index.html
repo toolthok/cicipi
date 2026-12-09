@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BG Remover — CISIPI</title>
+<meta name="description" content="Hapus background foto gratis di browser. Color key, tolerance, brush manual, fill transparan/putih/custom. 100% client-side, tanpa upload.">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<meta property="og:image" content="../../assets/logo.png">
+<meta property="og:title" content="BG Remover — CISIPI">
+<meta property="og:description" content="Hapus background foto gratis di browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#0f0f18;--card:#13131f;--card2:#1a1a2a;--border:#222232;
+  --text:#e8e8f0;--muted:#8b8ba0;--muted2:#6b6b80;
+  --purple:#9b5de5;--pink:#f15bb5;--orange:#f9a825;--yellow:#fee440;
+  --brand:var(--pink);--brand2:#ff6cc8;--brand-soft:#1a1525;
+  --blue:#5b8def;--red:#e85c4c;--green:#3dd68c;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 2px 8px rgba(0,0,0,.3),0 8px 32px rgba(0,0,0,.2);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.4),0 16px 48px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:15px/1.6 'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* ===== HEADER ===== */
+header{position:sticky;top:0;z-index:50;background:rgba(10,10,15,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.header-wrap{max-width:1400px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;letter-spacing:.02em}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--purple),var(--pink),var(--orange));display:grid;place-items:center;box-shadow:0 2px 8px rgba(241,91,181,.4);overflow:hidden}
+.logo-mark img{width:100%;height:100%;object-fit:cover}
+.tool-tag{font-size:11px;color:var(--muted2);font-weight:600;letter-spacing:.04em;padding-left:10px;margin-left:6px;border-left:1px solid var(--border)}
+.header-actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--card2);border-color:var(--brand)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{background:var(--brand2);border-color:var(--brand2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(241,91,181,.3)}
+.btn.ghost{background:transparent}
+.btn.ghost:hover{background:var(--card)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn.sm{padding:6px 10px;font-size:12px}
+
+/* ===== UPLOAD SCREEN ===== */
+.upload-screen{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px 60px;position:relative;overflow:hidden}
+.upload-screen::before{content:'';position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:700px;height:500px;background:radial-gradient(circle,rgba(241,91,181,.12) 0%,transparent 60%);filter:blur(40px);pointer-events:none}
+.upload-card{position:relative;max-width:560px;width:100%;background:var(--card);border:2px dashed var(--border);border-radius:var(--radius);padding:48px 32px;text-align:center;transition:.2s}
+.upload-card.drag{border-color:var(--brand);background:var(--brand-soft);transform:scale(1.01)}
+.upload-icon{font-size:56px;margin-bottom:16px;line-height:1}
+.upload-card h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:8px}
+.upload-card p{color:var(--muted);font-size:14px;margin-bottom:24px}
+.upload-cta{display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:#fff;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;transition:.15s;box-shadow:0 4px 14px rgba(241,91,181,.3)}
+.upload-cta:hover{background:var(--brand2);transform:translateY(-2px)}
+.upload-hint{margin-top:14px;font-size:12px;color:var(--muted2)}
+.upload-features{margin-top:32px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;text-align:left}
+.upload-feature{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.upload-feature .ic{font-size:18px;flex:none}
+
+/* ===== EDITOR SCREEN ===== */
+.editor-screen{flex:1;display:none;flex-direction:column;padding:16px 20px 20px;gap:14px}
+.editor-screen.active{display:flex}
+.editor-layout{flex:1;display:grid;grid-template-columns:1fr 280px;gap:14px;min-height:0}
+@media(max-width:900px){.editor-layout{grid-template-columns:1fr}}
+
+/* Canvas stage */
+.canvas-stage{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;position:relative}
+.canvas-stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.canvas-stage-head .info{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.canvas-stage-head .info b{color:var(--text);font-weight:600}
+.canvas-stage-head .info span{display:inline-flex;align-items:center;gap:4px}
+.canvas-tools{display:flex;gap:6px;flex-wrap:wrap}
+.canvas-tools .btn{padding:7px 12px;font-size:12px}
+.canvas-wrap{flex:1;background-color:#1a1a25;background-image:linear-gradient(45deg,#22222e 25%,transparent 25%,transparent 75%,#22222e 75%),linear-gradient(45deg,#22222e 25%,transparent 25%,transparent 75%,#22222e 75%);background-size:20px 20px;background-position:0 0,10px 10px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:auto;min-height:300px;position:relative;padding:12px}
+#editorCanvas{max-width:100%;max-height:65vh;border-radius:8px;cursor:crosshair;display:block;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+#brushCursor{position:absolute;border:2px solid var(--blue);border-radius:50%;pointer-events:none;display:none;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.canvas-hint{font-size:12px;color:var(--muted2);text-align:center;padding:4px 0}
+
+/* Sidebar */
+.sidebar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:75vh}
+@media(max-width:900px){.sidebar{max-height:none}}
+.sb-section{display:flex;flex-direction:column;gap:8px}
+.sb-title{font-size:11px;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.sb-title .ic{font-size:14px}
+.sb-divider{height:1px;background:var(--border);margin:2px 0}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.field label .val{color:var(--text);font-family:ui-monospace,monospace;font-size:11px;background:var(--bg2);padding:1px 6px;border-radius:4px}
+.field input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:var(--bg2);border-radius:99px;outline:none;cursor:pointer}
+.field input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);cursor:pointer}
+.field input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);cursor:pointer;border:none}
+.field select,.field input[type=color]{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:13px}
+.field select:focus,.field input[type=color]:focus{outline:none;border-color:var(--brand)}
+.field input[type=color]{padding:3px;height:36px;cursor:pointer}
+.color-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2);border-radius:8px;border:1px solid var(--border)}
+.color-swatch{width:30px;height:30px;border-radius:7px;border:2px solid var(--border);background:repeating-linear-gradient(45deg,#444,#444 5px,#555 5px,#555 10px);flex:none}
+.color-swatch.set{background:#ccc;border-color:var(--muted)}
+.color-hex{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);flex:1}
+.color-hex.set{color:var(--text)}
+.btn-row{display:flex;gap:6px}
+.btn-row .btn{flex:1;justify-content:center;padding:8px;font-size:12px}
+.btn-row .btn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn-row .btn.on.blue{background:var(--blue);border-color:var(--blue)}
+.btn-row .btn.on.green{background:var(--green);border-color:var(--green)}
+.brush-info{font-size:11px;color:var(--muted2);text-align:center;padding:2px 0}
+.compare-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;padding:6px 8px;border-radius:8px;background:var(--bg2);border:1px solid var(--border)}
+.compare-toggle:hover{border-color:var(--brand)}
+.compare-toggle input{width:auto}
+.compare-toggle.on{color:var(--brand2);border-color:var(--brand)}
+
+/* ===== TOAST ===== */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);background:var(--card2);border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:var(--shadow-lg);z-index:200;transition:.25s ease;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:var(--green);color:var(--green)}
+#toast.warn{border-color:var(--orange);color:var(--orange)}
+#toast.err{border-color:var(--red);color:var(--red)}
+#toast.info{border-color:var(--blue);color:var(--blue)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .header-wrap{padding:10px 14px}
+  .tool-tag{display:none}
+  .btn-label{display:none}
+  .btn{padding:9px 11px}
+  .editor-screen{padding:10px 12px 14px}
+  .canvas-stage,.sidebar{padding:12px}
+  .upload-card{padding:32px 20px}
+  .upload-features{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="header-wrap">
+    <a href="../../index.html" class="logo" title="Kembali ke CISIPI">
+      <span class="logo-mark"><img src="../../assets/logo.png" alt="CISIPI" onerror="this.style.display='none'"></span>
+      CISIPi
+      <span class="tool-tag">BG Remover</span>
+    </a>
+    <div class="header-actions">
+      <button class="btn ghost" id="newImageBtn" onclick="resetAll()" style="display:none">
+        <span>🖼️</span><span class="btn-label">Gambar Baru</span>
+      </button>
+      <button class="btn primary" id="downloadBtn" onclick="downloadResult()" disabled>
+        <span>⬇</span><span class="btn-label">Download PNG</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== UPLOAD SCREEN ===== -->
+<section class="upload-screen" id="uploadScreen">
+  <div class="upload-card" id="uploadCard">
+    <div class="upload-icon">✂️</div>
+    <h2>Hapus Background Foto</h2>
+    <p>Upload foto, klik warna background, atur tolerance, perbaiki tepi dengan kuas. 100% berjalan di browser — foto tidak pernah diupload ke server.</p>
+    <label class="upload-cta" for="fileInput">
+      📁 Pilih Foto
+    </label>
+    <input type="file" id="fileInput" accept="image/*" hidden onchange="handleFile(event.target.files[0])">
+    <div class="upload-hint">atau drag & drop foto ke sini • JPG/PNG/WebP • maks ~40MP</div>
+    <div class="upload-features">
+      <div class="upload-feature"><span class="ic">🎯</span><span>Color key — klik untuk pilih warna</span></div>
+      <div class="upload-feature"><span class="ic">🎚️</span><span>Tolerance & flood fill mode</span></div>
+      <div class="upload-feature"><span class="ic">🖌️</span><span>Kuas erase/restore manual</span></div>
+      <div class="upload-feature"><span class="ic">🌈</span><span>Fill transparan / putih / custom</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== EDITOR SCREEN ===== -->
+<section class="editor-screen" id="editorScreen">
+  <div class="editor-layout">
+    <!-- Canvas -->
+    <div class="canvas-stage">
+      <div class="canvas-stage-head">
+        <div class="info">
+          <span>📐 <b id="dimInfo">—</b></span>
+          <span>🎯 <b id="colorInfo">belum dipilih</b></span>
+          <span>✨ <b id="modeInfo">flood</b></span>
+        </div>
+        <div class="canvas-tools">
+          <button class="btn ghost sm" id="undoBtn" onclick="undo()" disabled>↶ Undo</button>
+          <button class="btn ghost sm" onclick="resetEdit()">↺ Reset</button>
+          <label class="compare-toggle" id="compareLbl" title="Tahan untuk lihat foto asli">
+            <input type="checkbox" id="compareChk" onchange="toggleCompare()"> Lihat asli
+          </label>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="editorCanvas"></canvas>
+        <div id="brushCursor"></div>
+      </div>
+      <div class="canvas-hint" id="canvasHint">Klik area background untuk pilih warna yang dihapus. Aktifkan kuas untuk perbaikan manual tepi.</div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <!-- Color Key -->
+      <div class="sb-section">
+        <div class="sb-title"><span class="ic">🎯</span> Color Key</div>
+        <div class="color-row">
+          <div class="color-swatch" id="colorSwatch"></div>
+          <div class="color-hex" id="colorHex">— belum dipilih —</div>
+        </div>
+        <div class="field">
+          <label>Tolerance <span class="val" id="tolVal">30</span></label>
+          <input type="range" id="tolerance" min="0" max="100" value="30" oninput="onTolChange(this.value)">
+        </div>
+        <div class="field">
+          <label>Mode hapus</label>
+          <select id="modeSel" onchange="onModeChange(this.value)">
+            <option value="flood">Dari tepi (flood fill)</option>
+            <option value="all">Semua warna cocok</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Halus tepi <span class="val" id="featherVal">1</span>px</label>
+          <input type="range" id="feather" min="0" max="5" value="1" oninput="onFeatherChange(this.value)">
+        </div>
+      </div>
+
+      <div class="sb-divider"></div>
+
+      <!-- Brush -->
+      <div class="sb-section">
+        <div class="sb-title"><span class="ic">🖌️</span> Kuas Manual</div>
+        <div class="btn-row">
+          <button class="btn" id="brushEraseBtn" onclick="setBrush('erase')">🗑️ Hapus</button>
+          <button class="btn" id="brushRestoreBtn" onclick="setBrush('restore')">↩ Pulihkan</button>
+        </div>
+        <div class="field">
+          <label>Ukuran kuas <span class="val" id="brushVal">60</span>px</label>
+          <input type="range" id="brushSize" min="10" max="200" value="60" oninput="onBrushSizeChange(this.value)">
+        </div>
+        <div class="brush-info" id="brushInfo">Klik tombol di atas untuk mulai kuas</div>
+      </div>
+
+      <div class="sb-divider"></div>
+
+      <!-- Output -->
+      <div class="sb-section">
+        <div class="sb-title"><span class="ic">🌈</span> Output Background</div>
+        <div class="field">
+          <label>Isi background hasil</label>
+          <select id="fillSel" onchange="onFillChange(this.value)">
+            <option value="transparent">Transparan (alpha)</option>
+            <option value="white">Putih</option>
+            <option value="custom">Warna kustom…</option>
+          </select>
+        </div>
+        <div class="field" id="customColorField" style="display:none">
+          <label>Warna kustom</label>
+          <input type="color" id="fillColor" value="#ffffff">
+        </div>
+        <button class="btn primary" onclick="downloadResult()" style="margin-top:4px">⬇ Download PNG</button>
+      </div>
+
+      <div class="sb-divider"></div>
+
+      <div class="sb-section">
+        <div class="brush-info" style="text-align:left;line-height:1.6">
+          <b style="color:var(--text)">Tips:</b><br>
+          • Background polos → tolerance 20-40, mode flood<br>
+          • Background gradasi → tolerance 50-80, mode all<br>
+          • Tidak rapi? Pakai kuas erase/restore di tepi<br>
+          • Foto kebesaran? Downscale dulu &lt; 2000px
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   BG REMOVER — CISIPI
+   100% client-side. Adapted from PinStudio's mkRemoveBg module.
+   ============================================================ */
+
+/* ---------- State ---------- */
+let S = null; // single state object
+let undoStack = []; // simple undo for brush strokes
+const MAX_UNDO = 12;
+
+/* ---------- Toast ---------- */
+let _toastT = null;
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (type || 'info');
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => { t.className = ''; }, 2400);
+}
+
+/* ---------- File handling ---------- */
+function handleFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    toast('File bukan gambar. Pilih JPG/PNG/WebP.', 'err');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => initEditor(img, file.name);
+    img.onerror = () => toast('Gagal memuat gambar.', 'err');
+    img.src = e.target.result;
+  };
+  reader.onerror = () => toast('Gagal membaca file.', 'err');
+  reader.readAsDataURL(file);
+}
+
+function initEditor(img, fileName) {
+  const fcw = img.naturalWidth, fch = img.naturalHeight;
+  if (fcw * fch > 40e6) {
+    toast('Gambar terlalu besar (maks ~40MP). Downscale dulu.', 'warn');
+    return;
+  }
+  // Build working canvas at full resolution
+  const fcv = document.createElement('canvas');
+  fcv.width = fcw; fcv.height = fch;
+  const fctx = fcv.getContext('2d', { willReadFrequently: true });
+  fctx.drawImage(img, 0, 0);
+
+  // Preview canvas sizing
+  const maxPW = 720, maxPH = 560;
+  const ps = Math.min(maxPW / fcw, maxPH / fch, 1);
+
+  S = {
+    img,
+    fileName,
+    fcw, fch, fcv, fctx,
+    origData: fctx.getImageData(0, 0, fcw, fch),
+    ps,
+    pcw: Math.round(fcw * ps),
+    pch: Math.round(fch * ps),
+    targetColor: null,
+    brushMode: null,
+    brushSize: 60,
+    brushing: false,
+    lastBX: -1, lastBY: -1,
+    compareMode: false,
+    fillMode: 'transparent',
+  };
+  undoStack = [];
+
+  // Show editor
+  document.getElementById('uploadScreen').style.display = 'none';
+  document.getElementById('editorScreen').classList.add('active');
+  document.getElementById('newImageBtn').style.display = '';
+  document.getElementById('downloadBtn').disabled = false;
+
+  // Init canvas + UI
+  const cv = document.getElementById('editorCanvas');
+  cv.width = S.pcw; cv.height = S.pch;
+  drawPreview();
+  bindCanvasEvents(cv);
+
+  // Reset UI to defaults
+  document.getElementById('tolerance').value = 30;
+  document.getElementById('tolVal').textContent = '30';
+  document.getElementById('modeSel').value = 'flood';
+  document.getElementById('modeInfo').textContent = 'flood';
+  document.getElementById('feather').value = 1;
+  document.getElementById('featherVal').textContent = '1';
+  document.getElementById('brushSize').value = 60;
+  document.getElementById('brushVal').textContent = '60';
+  document.getElementById('fillSel').value = 'transparent';
+  document.getElementById('customColorField').style.display = 'none';
+  document.getElementById('compareChk').checked = false;
+  document.getElementById('compareLbl').classList.remove('on');
+  setBrush(null);
+  updateColorUI();
+  document.getElementById('dimInfo').textContent = fcw + '×' + fch + 'px';
+  document.getElementById('undoBtn').disabled = true;
+
+  toast('Gambar dimuat. Klik background untuk mulai.', 'ok');
+}
+
+/* ---------- Preview rendering ---------- */
+function drawPreview() {
+  if (!S) return;
+  const cv = document.getElementById('editorCanvas');
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, S.pcw, S.pch);
+  if (S.compareMode) {
+    // Show original
+    ctx.drawImage(S.img, 0, 0, S.pcw, S.pch);
+  } else {
+    ctx.drawImage(S.fcv, 0, 0, S.pcw, S.pch);
+  }
+}
+
+/* ---------- Mouse / Touch coordinate mapping ---------- */
+function mapPoint(clientX, clientY) {
+  const cv = document.getElementById('editorCanvas');
+  const rect = cv.getBoundingClientRect();
+  const px = (clientX - rect.left) / rect.width;
+  const py = (clientY - rect.top) / rect.height;
+  return {
+    fx: Math.round(px * S.fcw),
+    fy: Math.round(py * S.fch),
+    dx: clientX - rect.left,
+    dy: clientY - rect.top,
+    rect
+  };
+}
+
+/* ---------- Canvas event binding (mouse + touch) ---------- */
+function bindCanvasEvents(cv) {
+  cv.addEventListener('mousedown', onDown);
+  cv.addEventListener('mousemove', onMove);
+  cv.addEventListener('mouseup', onUp);
+  cv.addEventListener('mouseleave', onUp);
+
+  cv.addEventListener('touchstart', (e) => { e.preventDefault(); onDown(e.touches[0]); }, { passive: false });
+  cv.addEventListener('touchmove', (e) => { e.preventDefault(); onMove(e.touches[0]); }, { passive: false });
+  cv.addEventListener('touchend', (e) => { e.preventDefault(); onUp(); }, { passive: false });
+}
+
+function onDown(e) {
+  if (!S) return;
+  const p = mapPoint(e.clientX, e.clientY);
+  if (S.brushMode) {
+    pushUndo();
+    S.brushing = true;
+    S.lastBX = -1; S.lastBY = -1;
+    brushStroke(p.fx, p.fy);
+  } else {
+    if (p.fx < 0 || p.fx >= S.fcw || p.fy < 0 || p.fy >= S.fch) return;
+    const data = S.origData.data;
+    const idx = (p.fy * S.fcw + p.fx) * 4;
+    S.targetColor = [data[idx], data[idx + 1], data[idx + 2]];
+    updateColorUI();
+    autoRemove();
+  }
+}
+
+function onMove(e) {
+  if (!S) return;
+  const p = mapPoint(e.clientX, e.clientY);
+  // Brush cursor preview
+  const cur = document.getElementById('brushCursor');
+  if (S.brushMode) {
+    const cv = document.getElementById('editorCanvas');
+    const r = Math.max(6, Math.round(S.brushSize * S.ps / 2));
+    cur.style.display = 'block';
+    cur.style.width = (r * 2) + 'px';
+    cur.style.height = (r * 2) + 'px';
+    const wrap = document.getElementById('canvasWrap');
+    const wrapRect = wrap.getBoundingClientRect();
+    const cvRect = cv.getBoundingClientRect();
+    const offX = cvRect.left - wrapRect.left;
+    const offY = cvRect.top - wrapRect.top;
+    cur.style.left = (offX + p.dx - r) + 'px';
+    cur.style.top = (offY + p.dy - r) + 'px';
+  } else {
+    cur.style.display = 'none';
+  }
+  if (S.brushing && S.brushMode) {
+    brushStroke(p.fx, p.fy);
+  }
+}
+
+function onUp() {
+  if (!S) return;
+  S.brushing = false;
+  S.lastBX = -1; S.lastBY = -1;
+}
+
+/* ---------- Color key UI ---------- */
+function updateColorUI() {
+  const sw = document.getElementById('colorSwatch');
+  const hx = document.getElementById('colorHex');
+  const info = document.getElementById('colorInfo');
+  if (S && S.targetColor) {
+    const hex = '#' + S.targetColor.map(c => c.toString(16).padStart(2, '0')).join('');
+    sw.style.background = hex;
+    sw.classList.add('set');
+    hx.textContent = hex.toUpperCase();
+    hx.classList.add('set');
+    info.textContent = hex.toUpperCase();
+  } else {
+    sw.style.background = '';
+    sw.classList.remove('set');
+    hx.textContent = '— belum dipilih —';
+    hx.classList.remove('set');
+    info.textContent = 'belum dipilih';
+  }
+}
+
+/* ---------- Auto-remove (color key + flood/all) ---------- */
+function onTolChange(v) {
+  document.getElementById('tolVal').textContent = v;
+  if (S && S.targetColor) autoRemove();
+}
+
+function onModeChange(v) {
+  document.getElementById('modeInfo').textContent = v === 'all' ? 'all' : 'flood';
+  if (S && S.targetColor) autoRemove();
+}
+
+function onFeatherChange(v) {
+  document.getElementById('featherVal').textContent = v;
+  if (S && S.targetColor) autoRemove();
+}
+
+function autoRemove() {
+  if (!S || !S.targetColor) return;
+  const tol = +document.getElementById('tolerance').value;
+  const mode = document.getElementById('modeSel').value;
+  const feather = +document.getElementById('feather').value;
+  const target = S.targetColor;
+  const thresh = tol * 4.41; // tolerance 100 → ~441 (max RGB distance)
+  const cw = S.fcw, ch = S.fch;
+  const data = new Uint8ClampedArray(S.origData.data);
+
+  function match(r, g, b) {
+    const dr = r - target[0], dg = g - target[1], db = b - target[2];
+    return Math.sqrt(dr * dr + dg * dg + db * db) <= thresh;
+  }
+
+  if (mode === 'all') {
+    for (let i = 0; i < data.length; i += 4) {
+      if (match(data[i], data[i + 1], data[i + 2])) data[i + 3] = 0;
+    }
+  } else {
+    // Flood fill from edges
+    const vis = new Uint8Array(cw * ch);
+    const q = new Int32Array(cw * ch);
+    let qh = 0, qt = 0;
+    // Seed: top & bottom edges
+    for (let x = 0; x < cw; x++) {
+      const ti = x, bi = (ch - 1) * cw + x;
+      if (!vis[ti] && match(data[ti * 4], data[ti * 4 + 1], data[ti * 4 + 2])) { vis[ti] = 1; q[qt++] = ti; }
+      if (!vis[bi] && match(data[bi * 4], data[bi * 4 + 1], data[bi * 4 + 2])) { vis[bi] = 1; q[qt++] = bi; }
+    }
+    // Seed: left & right edges
+    for (let y = 0; y < ch; y++) {
+      const li = y * cw, ri = y * cw + cw - 1;
+      if (!vis[li] && match(data[li * 4], data[li * 4 + 1], data[li * 4 + 2])) { vis[li] = 1; q[qt++] = li; }
+      if (!vis[ri] && match(data[ri * 4], data[ri * 4 + 1], data[ri * 4 + 2])) { vis[ri] = 1; q[qt++] = ri; }
+    }
+    // BFS
+    while (qh < qt) {
+      const idx = q[qh++];
+      const x = idx % cw, y = (idx / cw) | 0;
+      data[idx * 4 + 3] = 0;
+      if (x > 0) { const ni = idx - 1; if (!vis[ni] && match(data[ni * 4], data[ni * 4 + 1], data[ni * 4 + 2])) { vis[ni] = 1; q[qt++] = ni; } }
+      if (x < cw - 1) { const ni = idx + 1; if (!vis[ni] && match(data[ni * 4], data[ni * 4 + 1], data[ni * 4 + 2])) { vis[ni] = 1; q[qt++] = ni; } }
+      if (y > 0) { const ni = idx - cw; if (!vis[ni] && match(data[ni * 4], data[ni * 4 + 1], data[ni * 4 + 2])) { vis[ni] = 1; q[qt++] = ni; } }
+      if (y < ch - 1) { const ni = idx + cw; if (!vis[ni] && match(data[ni * 4], data[ni * 4 + 1], data[ni * 4 + 2])) { vis[ni] = 1; q[qt++] = ni; } }
+    }
+  }
+
+  // Feather edges: soften alpha at boundary between transparent & opaque
+  if (feather > 0) {
+    const orig = new Uint8ClampedArray(data);
+    const rad = feather;
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) {
+        const idx = (y * cw + x) * 4;
+        if (orig[idx + 3] === 0) {
+          let cnt = 0, total = 0;
+          for (let dy = -rad; dy <= rad; dy++) {
+            for (let dx = -rad; dx <= rad; dx++) {
+              const nx = x + dx, ny = y + dy;
+              if (nx >= 0 && nx < cw && ny >= 0 && ny < ch) {
+                total++;
+                if (orig[(ny * cw + nx) * 4 + 3] > 0) cnt++;
+              }
+            }
+          }
+          if (cnt > 0 && cnt < total) {
+            data[idx + 3] = Math.round(255 * (1 - cnt / total) * 0.4);
+          }
+        }
+      }
+    }
+  }
+
+  S.fctx.putImageData(new ImageData(data, cw, ch), 0, 0);
+  drawPreview();
+}
+
+/* ---------- Brush ---------- */
+function setBrush(mode) {
+  if (!S) return;
+  S.brushMode = (S.brushMode === mode) ? null : mode;
+  const bE = document.getElementById('brushEraseBtn');
+  const bR = document.getElementById('brushRestoreBtn');
+  const cv = document.getElementById('editorCanvas');
+  const info = document.getElementById('brushInfo');
+  const hint = document.getElementById('canvasHint');
+
+  bE.classList.remove('on', 'blue');
+  bR.classList.remove('on', 'green');
+  if (S.brushMode === 'erase') {
+    bE.classList.add('on', 'blue');
+    cv.style.cursor = 'none';
+    info.textContent = 'Mode: HAPUS — geser di area yang ingin dihapus';
+    hint.textContent = 'Kuas Hapus aktif. Klik tombol lagi atau Esc untuk kembali ke color key.';
+  } else if (S.brushMode === 'restore') {
+    bR.classList.add('on', 'green');
+    cv.style.cursor = 'none';
+    info.textContent = 'Mode: PULIHKAN — geser di area yang ingin dikembalikan';
+    hint.textContent = 'Kuas Pulihkan aktif. Klik tombol lagi atau Esc untuk kembali ke color key.';
+  } else {
+    cv.style.cursor = 'crosshair';
+    info.textContent = 'Klik tombol di atas untuk mulai kuas';
+    hint.textContent = 'Klik area background untuk pilih warna yang dihapus. Aktifkan kuas untuk perbaikan manual tepi.';
+  }
+  document.getElementById('brushCursor').style.display = 'none';
+}
+
+function onBrushSizeChange(v) {
+  document.getElementById('brushVal').textContent = v;
+  if (S) S.brushSize = +v;
+}
+
+function brushStroke(cx, cy) {
+  if (!S || !S.brushMode) return;
+  const data = S.fctx.getImageData(0, 0, S.fcw, S.fch);
+  const r = Math.max(1, Math.round(S.brushSize / 2));
+  // Bresenham-like interpolation between last and current point to avoid gaps
+  let pts = [[cx, cy]];
+  if (S.lastBX >= 0) {
+    const dx = cx - S.lastBX, dy = cy - S.lastBY;
+    const steps = Math.max(Math.abs(dx), Math.abs(dy));
+    for (let i = 1; i < steps; i++) {
+      pts.push([Math.round(S.lastBX + dx * i / steps), Math.round(S.lastBY + dy * i / steps)]);
+    }
+  }
+  S.lastBX = cx; S.lastBY = cy;
+
+  for (const [px, py] of pts) {
+    const bx0 = Math.max(0, px - r), bx1 = Math.min(S.fcw, px + r);
+    const by0 = Math.max(0, py - r), by1 = Math.min(S.fch, py + r);
+    for (let y = by0; y < by1; y++) {
+      for (let x = bx0; x < bx1; x++) {
+        const ddx = x - px, ddy = y - py;
+        if (ddx * ddx + ddy * ddy <= r * r) {
+          const idx = (y * S.fcw + x) * 4;
+          if (S.brushMode === 'erase') {
+            data.data[idx + 3] = 0;
+          } else if (S.brushMode === 'restore') {
+            const o = S.origData.data;
+            data.data[idx] = o[idx];
+            data.data[idx + 1] = o[idx + 1];
+            data.data[idx + 2] = o[idx + 2];
+            data.data[idx + 3] = o[idx + 3];
+          }
+        }
+      }
+    }
+  }
+  S.fctx.putImageData(data, 0, 0);
+  drawPreview();
+}
+
+/* ---------- Undo (for brush strokes) ---------- */
+function pushUndo() {
+  if (!S) return;
+  const snap = S.fctx.getImageData(0, 0, S.fcw, S.fch);
+  undoStack.push(snap);
+  if (undoStack.length > MAX_UNDO) undoStack.shift();
+  document.getElementById('undoBtn').disabled = false;
+}
+
+function undo() {
+  if (!S || undoStack.length === 0) return;
+  const snap = undoStack.pop();
+  S.fctx.putImageData(snap, 0, 0);
+  drawPreview();
+  document.getElementById('undoBtn').disabled = undoStack.length === 0;
+  toast('Undo', 'info');
+}
+
+/* ---------- Reset ---------- */
+function resetEdit() {
+  if (!S) return;
+  if (!confirm('Reset semua perubahan? Tidak bisa dibatalkan.')) return;
+  S.fctx.putImageData(S.origData, 0, 0);
+  S.targetColor = null;
+  undoStack = [];
+  document.getElementById('undoBtn').disabled = true;
+  updateColorUI();
+  drawPreview();
+  toast('Reset ke gambar asli', 'info');
+}
+
+function resetAll() {
+  if (S && !confirm('Buang gambar saat ini dan mulai dari awal?')) return;
+  S = null;
+  undoStack = [];
+  document.getElementById('uploadScreen').style.display = '';
+  document.getElementById('editorScreen').classList.remove('active');
+  document.getElementById('newImageBtn').style.display = 'none';
+  document.getElementById('downloadBtn').disabled = true;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('brushCursor').style.display = 'none';
+}
+
+/* ---------- Compare mode ---------- */
+function toggleCompare() {
+  if (!S) return;
+  S.compareMode = document.getElementById('compareChk').checked;
+  document.getElementById('compareLbl').classList.toggle('on', S.compareMode);
+  drawPreview();
+}
+
+/* ---------- Fill change ---------- */
+function onFillChange(v) {
+  if (!S) return;
+  S.fillMode = v;
+  document.getElementById('customColorField').style.display = (v === 'custom') ? '' : 'none';
+}
+
+/* ---------- Download ---------- */
+function downloadResult() {
+  if (!S) { toast('Upload foto dulu.', 'warn'); return; }
+  const fillMode = document.getElementById('fillSel').value;
+  const fillColor = fillMode === 'white' ? '#ffffff' : (document.getElementById('fillColor').value || '#ffffff');
+  toast('Menyiapkan download…', 'info');
+
+  const doSave = (cv, mime) => {
+    cv.toBlob((blob) => {
+      if (!blob) { toast('Gagal membuat file.', 'err'); return; }
+      const baseName = (S.fileName || 'image').replace(/\.[^.]+$/, '').replace(/[^a-z0-9-]+/gi, '-').slice(0, 40);
+      const ext = mime === 'image/jpeg' ? 'jpg' : 'png';
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = baseName + '-nobg.' + ext;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Download dimulai: ' + a.download, 'ok');
+    }, mime, 0.92);
+  };
+
+  let outCv;
+  if (fillMode === 'transparent') {
+    outCv = S.fcv;
+    doSave(outCv, 'image/png');
+  } else {
+    // Composite onto solid color background, output as PNG (still allows transparency off, file is solid)
+    outCv = document.createElement('canvas');
+    outCv.width = S.fcw; outCv.height = S.fch;
+    const octx = outCv.getContext('2d');
+    octx.fillStyle = fillColor;
+    octx.fillRect(0, 0, outCv.width, outCv.height);
+    octx.drawImage(S.fcv, 0, 0);
+    doSave(outCv, 'image/png');
+  }
+}
+
+/* ---------- Drag & drop on upload card ---------- */
+(function () {
+  const card = document.getElementById('uploadCard');
+  const screen = document.getElementById('uploadScreen');
+  ['dragenter', 'dragover'].forEach(ev => {
+    screen.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); card.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    screen.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); card.classList.remove('drag'); });
+  });
+  screen.addEventListener('drop', (e) => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  // Paste from clipboard
+  window.addEventListener('paste', (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const f = it.getAsFile();
+        if (f) { handleFile(f); break; }
+      }
+    }
+  });
+})();
+
+/* ---------- Keyboard shortcuts ---------- */
+window.addEventListener('keydown', (e) => {
+  if (!S) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'e' || e.key === 'E') { setBrush(S.brushMode === 'erase' ? null : 'erase'); }
+  else if (e.key === 'r' || e.key === 'R') { setBrush(S.brushMode === 'restore' ? null : 'restore'); }
+  else if (e.key === 'Escape') { setBrush(null); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
+  else if (e.key === ' ') { e.preventDefault(); const c = document.getElementById('compareChk'); c.checked = !c.checked; toggleCompare(); }
+});
+</script>
+
+</body>
+</html>
