@@ -11,7 +11,6 @@
 - [x] Prompt mode (lengkap & sederhana)
 - [x] Logo branding (ungu-pink-orange gradient)
 - [x] Favicon & Open Graph tags
-- [x] **BG Remover** (tools/bg-remover/index.html) — ekstrak dari PinStudio sebagai tool standalone. Color key, tolerance, flood/all mode, feather, brush erase/restore, fill transparan/putih/custom, drag&drop, paste, touch support, undo, compare, download PNG. Dark theme matching landing page branding.
 
 ---
 
@@ -41,8 +40,8 @@
 ### Phase 1 (Segera)
 | # | Tool | Kategori | Effort | Status |
 |---|------|----------|--------|--------|
-| 2 | **Background Remover** | Image | Kecil | ✅ Selesai — tools/bg-remover/index.html |
-| 3 | **Image Resizer** | Image | Kecil | 🕐 Belum mulai — berikutnya |
+| 2 | **Background Remover** | Image | Kecil | 🕐 Belum mulai — ekstrak dari PinStudio |
+| 3 | **Image Resizer** | Image | Kecil | 🕐 Belum mulai |
 | 4 | **Caption Writer** | AI Text | Sedang | 🕐 Belum mulai — AI prompt copy-paste |
 | 5 | **Hashtag Generator** | AI Text | Sedang | 🕐 Belum mulai |
 
