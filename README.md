@@ -7,21 +7,29 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 | Tool | Status | Link |
 |------|--------|------|
 | 📌 PinStudio | ✅ Live | [Buka](tools/pinstudio/index.html) |
-| ✍️ Caption Writer | 🕐 Coming soon | — |
-| #️⃣ Hashtag Generator | 🕐 Coming soon | — |
-| 📐 Image Resizer | 🕐 Coming soon | — |
-| ✂️ Background Remover | 🕐 Coming soon | — |
+| ✂️ BG Remover | ✅ Live | [Buka](tools/bg-remover/index.html) |
+| 📐 Image Resizer | ✅ Live | [Buka](tools/image-resizer/index.html) |
+| ✍️ Caption Writer | ✅ Live | [Buka](tools/caption-writer/index.html) |
+| #️⃣ Hashtag Generator | ✅ Live | [Buka](tools/hashtag-gen/index.html) |
+| 🌈 Palette Generator | ✅ Live | [Buka](tools/palette-gen/index.html) |
 | 📅 Content Calendar | 🕐 Coming soon | — |
+| 📈 Trend Finder | 🕐 Coming soon | — |
+| ▦ QR Generator | 🕐 Coming soon | — |
 
 ## Struktur
 
 ```
 cicipi/
 ├── index.html              ← Landing page (hero + tool cards)
-├── README.md               ← File ini
+├── assets/logo.png
+├── shared/                 ← core.js + design-system.css (dipakai semua tool)
 └── tools/
-    └── pinstudio/
-        └── index.html      ← PinStudio (Pinterest mockup studio)
+    ├── pinstudio/
+    ├── bg-remover/
+    ├── image-resizer/
+    ├── caption-writer/
+    ├── hashtag-gen/
+    └── palette-gen/        ← masing-masing index.html
 ```
 
 ## Cara Deploy

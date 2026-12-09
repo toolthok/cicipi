@@ -8,146 +8,104 @@
 <link rel="stylesheet" href="../../shared/design-system.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-.tool-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:20}
-.tool-back{color:var(--muted);font-size:14px;font-weight:600;display:flex;align-items:center;gap:4px}
-.tool-back:hover{color:var(--text)}
-.tool-title{font:700 18px var(--font-head);display:flex;align-items:center;gap:8px}
-main{max-width:1000px;margin:auto;padding:20px 16px 80px}
-
-/* Upload zone */
-.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:48px 20px;text-align:center;cursor:pointer;transition:.15s;background:var(--card)}
-.upload-zone:hover,.upload-zone.over{border-color:var(--brand);background:var(--brand-soft)}
-.upload-zone .ic{font-size:40px;margin-bottom:8px}
-.upload-zone b{color:var(--brand2);font-size:18px}
-.upload-zone p{color:var(--muted);margin-top:4px;font-size:13px}
-
-/* Editor layout */
-.editor{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start}
-@media(max-width:820px){.editor{grid-template-columns:1fr}}
-
-/* Canvas area */
-.canvas-area{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;position:relative}
-.canvas-wrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px;border-radius:var(--radius-sm);overflow:hidden}
-#imgCanvas{max-width:100%;max-height:60vh;display:block;cursor:crosshair}
-
-/* Color pointer marker */
-.color-pointer{position:absolute;width:24px;height:24px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--brand),0 4px 12px rgba(0,0,0,.5);pointer-events:none;display:none;transform:translate(-50%,-50%);z-index:5}
-.color-pointer::after{content:'';position:absolute;top:50%;left:50%;width:6px;height:6px;background:var(--brand);border-radius:50%;transform:translate(-50%,-50%)}
-
-/* Controls panel */
+.canvas-area{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.canvas-wrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px;border-radius:var(--radius-sm)}
+#imgCanvas{max-width:100%;max-height:68vh;display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .controls{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
-.controls h3{font:700 14px var(--font-head);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-
-/* Color field */
-.color-field{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.color-swatch{width:48px;height:48px;border-radius:10px;border:2px solid var(--border);flex:none;position:relative;overflow:hidden}
-.color-swatch input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.color-swatch .fill{position:absolute;inset:0;background:#cccccc}
-.color-info{flex:1;min-width:0}
-.color-info .hex{font:700 15px ui-monospace,Menlo,monospace;color:var(--text)}
-.color-info .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-
-/* Eyedropper hint */
-.eyedrop-hint{background:var(--brand-soft);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--brand2);margin-bottom:12px;display:flex;align-items:center;gap:6px}
-
-/* Brush cursor */
-.brush-cursor{position:absolute;border:2px solid var(--brand);border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);z-index:6;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
-
-/* Image info bar */
-.img-info{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-size:12px;color:var(--muted)}
+.controls h3{font:700 13px var(--font-head);margin:4px 0 8px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.img-info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 4px 0;font-size:12px;color:var(--muted)}
 .img-info b{color:var(--text)}
-
-/* Tool buttons */
-.tool-btns{display:flex;gap:4px;margin-bottom:12px}
-.tool-btns button{flex:1;padding:8px 4px;font-size:12px;font-weight:700;border:1px solid var(--border);background:var(--bg);color:var(--muted);border-radius:8px;cursor:pointer;transition:.15s}
-.tool-btns button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+/* loupe (pipet) */
+#loupe{position:absolute;display:none;width:104px;pointer-events:none;z-index:8;transform:translate(-50%,0);text-align:center}
+#loupe .lens{position:relative;width:104px;height:104px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--brand),0 6px 20px rgba(0,0,0,.6);overflow:hidden;background:#000}
+#loupe canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#loupe .lens::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;border:2px solid #fff;outline:1px solid #000;transform:translate(-50%,-50%)}
+#loupe .tag{display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:rgba(10,10,15,.92);border:1px solid var(--border);border-radius:99px;padding:3px 10px;font:700 12px ui-monospace,Menlo,monospace;color:#fff}
+#loupe .tag i{width:12px;height:12px;border-radius:50%;border:1px solid #fff;display:inline-block}
+/* penanda warna terpilih */
+.mk{position:absolute;width:22px;height:22px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--brand),0 3px 10px rgba(0,0,0,.5);pointer-events:none;transform:translate(-50%,-50%);z-index:5;display:grid;place-items:center;font:800 10px var(--font-body);color:#fff;background:rgba(241,91,181,.55)}
+#brushCursor{position:absolute;border:2px solid #fff;border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);z-index:6;box-shadow:0 0 0 1px var(--brand),inset 0 0 0 1px var(--brand)}
+/* sampel */
+.sample{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:4px 6px 4px 4px;font:700 12px ui-monospace,Menlo,monospace}
+.sample i{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:inline-block}
+.sample button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 4px}
+.sample button:hover{color:var(--red)}
+.fillrow{display:flex;gap:6px;flex-wrap:wrap}
+.fillrow button{width:30px;height:30px;border-radius:8px;border:2px solid var(--border);cursor:pointer;padding:0}
+.fillrow button.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.fillrow label.cust{margin:0;width:30px;height:30px;border-radius:8px;border:2px dashed var(--border);display:grid;place-items:center;font-size:14px;cursor:pointer;position:relative;overflow:hidden}
+.fillrow label.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;cursor:pointer}
 </style>
 </head>
 <body>
-
 <div class="tool-header">
   <a href="../../index.html" class="tool-back">‹ Kembali</a>
   <div class="tool-title">✂️ BG Remover</div>
   <div style="width:80px"></div>
 </div>
 
-<main>
-  <!-- Upload zone -->
-  <div id="uploadZone" class="upload-zone">
+<main class="tool-main">
+  <div id="uploadZone" class="dropzone">
     <div class="ic">🖼️</div>
-    <b>Tarik & lepas gambar di sini</b>
-    <p>atau klik untuk pilih file — PNG, JPG, WebP (maks 40MP)</p>
+    <b>Tarik &amp; lepas gambar di sini</b>
+    <p>atau ketuk untuk pilih file — PNG, JPG, WebP (maks 40MP)</p>
     <input type="file" id="fileInput" accept="image/*">
   </div>
 
-  <!-- Editor (hidden until image loaded) -->
   <div id="editor" class="hidden">
-    <div class="editor">
-      <!-- Canvas area -->
+    <div class="two-col">
       <div class="canvas-area">
-        <div class="canvas-wrap checker">
+        <div class="canvas-wrap checker" id="wrap">
           <canvas id="imgCanvas"></canvas>
-          <div class="color-pointer" id="colorPointer"></div>
-          <div class="brush-cursor" id="brushCursor"></div>
+          <div id="markers"></div>
+          <div id="brushCursor"></div>
+          <div id="loupe"><div class="lens"><canvas id="loupeCv" width="13" height="13"></canvas></div><span class="tag"><i id="lpSw"></i><span id="lpHex">#000000</span></span></div>
         </div>
         <div class="img-info">
           <span>📐 <b id="imgDims">—</b></span>
           <span id="imgSize">—</span>
-          <span>🎯 <b id="pixelCount">—</b> px dihapus</span>
+          <span>🎯 <b id="pixelCount">0</b> px dihapus</span>
         </div>
       </div>
 
-      <!-- Controls -->
       <div class="controls">
-        <h3>Warna Target</h3>
-        <div class="color-field">
-          <div class="color-swatch">
-            <div class="fill" id="colorFill"></div>
-            <input type="color" id="colorInput" value="#cccccc">
-          </div>
-          <div class="color-info">
-            <div class="hex" id="colorHex">#CCCCCC</div>
-            <div class="lbl">Klik swatch atau klik gambar</div>
-          </div>
+        <h3>Alat</h3>
+        <div class="seg" id="tools">
+          <button data-t="pick" class="on">🎯 Pipet</button>
+          <button data-t="erase">🗑️ Hapus</button>
+          <button data-t="restore">↩️ Pulihkan</button>
         </div>
-        <div class="eyedrop-hint">
-          💡 Klik area gambar untuk ambil warna dengan eyedropper
-        </div>
+        <p class="hint" id="toolHint"></p>
 
-        <h3>Pengaturan</h3>
-        <label>Tolerance: <span id="tolVal">30</span></label>
-        <input type="range" id="tolerance" min="0" max="100" value="30">
+        <h3 style="margin-top:14px">Warna dihapus</h3>
+        <div class="chips" id="samples"></div>
+        <p class="hint" id="noSample">Belum ada warna. Pakai Pipet lalu ketuk background di gambar.</p>
 
+        <h3 style="margin-top:14px">Pengaturan</h3>
+        <label>Toleransi: <span id="tolVal">30</span></label>
+        <input type="range" id="tolerance" min="1" max="100" value="30">
         <label>Mode hapus</label>
         <select id="mode">
-          <option value="flood">Dari tepi (flood fill)</option>
-          <option value="all">Semua warna cocok</option>
+          <option value="connected">Area menyambung dari titik yang diketuk</option>
+          <option value="edge">Dari tepi gambar</option>
+          <option value="all">Semua piksel yang warnanya cocok</option>
         </select>
-
+        <label>Kikis tepi: <span id="erodeVal">0</span>px</label>
+        <input type="range" id="erode" min="0" max="6" value="0">
         <label>Halus tepi: <span id="featherVal">1</span>px</label>
-        <input type="range" id="feather" min="0" max="5" value="1">
+        <input type="range" id="feather" min="0" max="6" value="1">
+
+        <label>Ukuran kuas: <span id="brushVal">40</span>px</label>
+        <input type="range" id="brushSize" min="4" max="200" value="40">
 
         <label>Isi background hasil</label>
-        <select id="fillMode">
-          <option value="transparent">Transparan (alpha)</option>
-          <option value="white">Putih</option>
-          <option value="custom">Warna kustom…</option>
-        </select>
-        <input type="color" id="fillColor" value="#ffffff" class="hidden mt" style="height:36px">
-
-        <hr class="divider">
-        <h3>Kuas Manual</h3>
-        <div class="tool-btns">
-          <button id="btnErase" onclick="setBrush('erase')">🗑️ Hapus</button>
-          <button id="btnRestore" onclick="setBrush('restore')">↩️ Pulihkan</button>
-        </div>
-        <label>Ukuran kuas: <span id="brushVal">60</span>px</label>
-        <input type="range" id="brushSize" min="10" max="200" value="60">
+        <div class="fillrow" id="fillRow"></div>
 
         <hr class="divider">
         <div class="row" style="flex-direction:column;gap:8px">
-          <button class="btn secondary block" onclick="resetImage()">↺ Reset</button>
-          <button class="btn block" onclick="downloadResult()">⬇️ Download PNG</button>
+          <button class="btn secondary block" id="btnUndo">↶ Batalkan kuas</button>
+          <button class="btn secondary block" id="btnReset">↺ Reset</button>
+          <button class="btn block" id="btnDl">⬇️ Download PNG</button>
         </div>
       </div>
     </div>
@@ -156,319 +114,280 @@ main{max-width:1000px;margin:auto;padding:20px 16px 80px}
 
 <script src="../../shared/core.js"></script>
 <script>
-const{Store,Assets,UI,uid,esc,fmtSize,$}=window.CISIPI;
+const{UI,fmtSize,$}=window.CISIPI;
 
-let state={
-  img:null,        // Image element
-  fcw:0,fch:0,     // Full-res canvas dims
-  fcv:null,fctx:null, // Full-res canvas + context
-  origData:null,   // Original ImageData
-  targetColor:null, // [r,g,b]
-  scale:1,         // Preview scale
-  brushMode:null,
-  brushSize:60,
-  brushing:false,
-  lastBX:-1,lastBY:-1
-};
+const S={img:null,w:0,h:0,N:0,fcv:null,fctx:null,orig:null,out:null,auto:null,man:null,rm:null,q:null,
+  samples:[],tool:'pick',brushing:false,lx:-1,ly:-1,undo:[],fill:'transparent',scale:1,raf:0};
+const cv=$('imgCanvas'),wrap=$('wrap'),loupe=$('loupe'),lcv=$('loupeCv'),lctx=lcv.getContext('2d');
+lctx.imageSmoothingEnabled=false;
+const hex=(r,g,b)=>'#'+[r,g,b].map(c=>c.toString(16).padStart(2,'0')).join('').toUpperCase();
+const HINTS={pick:'Ketuk gambar untuk memilih warna. Di HP: geser untuk membidik pakai kaca pembesar, lepas jari untuk mengambil.',
+  erase:'Gosok area yang ingin dihapus (tambahan manual).',restore:'Gosok area yang ingin dipulihkan.'};
 
 /* ===== Upload ===== */
-const uploadZone=$('uploadZone');
-const fileInput=$('fileInput');
-uploadZone.onclick=()=>fileInput.click();
-uploadZone.ondragover=e=>{e.preventDefault();uploadZone.classList.add('over');};
-uploadZone.ondragleave=()=>uploadZone.classList.remove('over');
-uploadZone.ondrop=e=>{e.preventDefault();uploadZone.classList.remove('over');if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0]);};
-fileInput.onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);};
+const zone=$('uploadZone'),fin=$('fileInput');
+zone.onclick=()=>fin.click();
+zone.ondragover=e=>{e.preventDefault();zone.classList.add('over');};
+zone.ondragleave=()=>zone.classList.remove('over');
+zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0]);};
+fin.onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);e.target.value='';};
 
-async function loadFile(file){
+function loadFile(file){
   if(!/^image\//.test(file.type)){UI.toast('File bukan gambar','err');return;}
-  UI.toast('Memuat gambar…','info');
-  const url=URL.createObjectURL(file);
-  const img=new Image();
+  const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{
-    state.img=img;
-    state.fcw=img.naturalWidth;
-    state.fch=img.naturalHeight;
-    if(state.fcw*state.fch>40e6){UI.toast('Gambar terlalu besar (maks ~40MP)','warn');return;}
-    // Setup full-res canvas
-    state.fcv=document.createElement('canvas');
-    state.fcv.width=state.fcw;state.fcv.height=state.fch;
-    state.fctx=state.fcv.getContext('2d',{willReadFrequently:true});
-    state.fctx.drawImage(img,0,0);
-    state.origData=state.fctx.getImageData(0,0,state.fcw,state.fch);
-    // Show editor
-    uploadZone.classList.add('hidden');
-    $('editor').classList.remove('hidden');
-    // Update info
-    $('imgDims').textContent=state.fcw+'×'+state.fch;
-    $('imgSize').textContent=fmtSize(file.size);
-    // Render preview
-    renderPreview();
-    UI.toast('Gambar dimuat — pilih warna untuk dihapus','ok');
+    const w=img.naturalWidth,h=img.naturalHeight;
+    if(w*h>40e6){UI.toast('Gambar terlalu besar (maks ~40MP)','warn');URL.revokeObjectURL(url);return;}
+    S.img=img;S.w=w;S.h=h;S.N=w*h;
+    S.fcv=document.createElement('canvas');S.fcv.width=w;S.fcv.height=h;
+    S.fctx=S.fcv.getContext('2d',{willReadFrequently:true});
+    S.fctx.drawImage(img,0,0);
+    const id=S.fctx.getImageData(0,0,w,h);
+    S.orig=new Uint8ClampedArray(id.data);       // salinan asli (tidak pernah diubah)
+    S.out=id;                                    // dipakai untuk hasil
+    S.auto=new Uint8ClampedArray(S.N).fill(255); // alpha dari color-key
+    S.man=new Uint8Array(S.N);                   // 0 none, 1 hapus, 2 pulihkan
+    S.rm=new Uint8Array(S.N);S.q=new Int32Array(S.N);
+    S.samples=[];S.undo=[];
+    zone.classList.add('hidden');$('editor').classList.remove('hidden');
+    $('imgDims').textContent=w+'×'+h;$('imgSize').textContent=fmtSize(file.size);
+    setTool('pick');renderSamples();renderPreview();
+    UI.toast('Pilih warna background dengan Pipet','ok');
   };
   img.onerror=()=>UI.toast('Gagal memuat gambar','err');
   img.src=url;
 }
 
-/* ===== Preview rendering ===== */
+/* ===== Preview ===== */
 function renderPreview(){
-  const cv=$('imgCanvas');
-  const maxW=700,maxH=500;
-  state.scale=Math.min(maxW/state.fcw,maxH/state.fch,1);
-  cv.width=Math.round(state.fcw*state.scale);
-  cv.height=Math.round(state.fch*state.scale);
-  const ctx=cv.getContext('2d');
-  ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.drawImage(state.fcv,0,0,cv.width,cv.height);
+  const sc=Math.min(1100/S.w,1100/S.h,1);S.scale=sc;
+  const W=Math.round(S.w*sc),H=Math.round(S.h*sc);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const c=cv.getContext('2d');c.clearRect(0,0,W,H);c.drawImage(S.fcv,0,0,W,H);
+  placeMarkers();
+}
+function queuePreview(){if(S.raf)return;S.raf=requestAnimationFrame(()=>{S.raf=0;renderPreview();});}
+window.addEventListener('resize',placeMarkers);
+
+/* posisi kanvas relatif terhadap wrap (kanvas di-center oleh flex) */
+function geom(){const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();return{r,ox:r.left-w.left,oy:r.top-w.top,k:r.width/S.w};}
+function toImg(e){
+  const{r}=geom();
+  const x=Math.floor((e.clientX-r.left)/r.width*S.w),y=Math.floor((e.clientY-r.top)/r.height*S.h);
+  return[Math.max(0,Math.min(S.w-1,x)),Math.max(0,Math.min(S.h-1,y))];
+}
+function placeMarkers(){
+  if(!S.img)return;const g=geom(),m=$('markers');m.innerHTML='';
+  S.samples.forEach((s,i)=>{const d=document.createElement('div');d.className='mk';d.textContent=i+1;
+    d.style.left=(g.ox+(s.x+.5)*g.k)+'px';d.style.top=(g.oy+(s.y+.5)*g.k)+'px';m.appendChild(d);});
 }
 
-/* ===== Color picking (click on image) ===== */
-const cv=$('imgCanvas');
-cv.addEventListener('click',e=>{
-  if(state.brushMode)return; // Don't pick color in brush mode
-  const rect=cv.getBoundingClientRect();
-  const px=Math.round((e.clientX-rect.left)/rect.width*state.fcw);
-  const py=Math.round((e.clientY-rect.top)/rect.height*state.fch);
-  if(px<0||px>=state.fcw||py<0||py>=state.fch)return;
-  const data=state.origData.data;
-  const idx=(py*state.fcw+px)*4;
-  const r=data[idx],g=data[idx+1],b=data[idx+2];
-  setTargetColor(r,g,b);
-  // Show pointer marker
-  showColorPointer(e.clientX-rect.left,e.clientY-rect.top);
+/* ===== Alat ===== */
+function setTool(t){
+  S.tool=t;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('toolHint').textContent=HINTS[t];cv.style.cursor=t==='pick'?'crosshair':'none';
+  $('brushCursor').style.display='none';hideLoupe();
+}
+$('tools').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t);};
+
+/* ===== Pipet + kaca pembesar ===== */
+function showLoupe(e){
+  const[x,y]=toImg(e),g=geom(),R=6;
+  lctx.clearRect(0,0,13,13);
+  lctx.drawImage(S.img,x-R,y-R,13,13,0,0,13,13); // area asli, tanpa smoothing
+  const p=(y*S.w+x)*4,c=hex(S.orig[p],S.orig[p+1],S.orig[p+2]);
+  $('lpHex').textContent=c;$('lpSw').style.background=c;
+  const px=e.clientX-g.r.left+g.ox,py=e.clientY-g.r.top+g.oy;
+  const ww=wrap.clientWidth;
+  const left=Math.max(52,Math.min(ww-52,px));
+  const above=e.pointerType==='mouse'?18:-150;       // jari menutupi → kaca di atas
+  let top=py+(e.pointerType==='mouse'?18:-150);
+  if(top<0)top=py+30;
+  loupe.style.left=left+'px';loupe.style.top=top+'px';loupe.style.display='block';
+}
+function hideLoupe(){loupe.style.display='none';}
+
+function addSample(x,y){
+  if(S.samples.length>=8){UI.toast('Maks 8 warna — hapus salah satu dulu','warn');return;}
+  const p=(y*S.w+x)*4;
+  S.samples.push({r:S.orig[p],g:S.orig[p+1],b:S.orig[p+2],x,y});
+  renderSamples();schedule();
+}
+function renderSamples(){
+  const el=$('samples');el.innerHTML='';
+  S.samples.forEach((s,i)=>{
+    const d=document.createElement('span');d.className='sample';
+    d.innerHTML='<i style="background:'+hex(s.r,s.g,s.b)+'"></i>'+(i+1)+' '+hex(s.r,s.g,s.b)+'<button title="Hapus warna">×</button>';
+    d.querySelector('button').onclick=()=>{S.samples.splice(i,1);renderSamples();schedule();};
+    el.appendChild(d);
+  });
+  $('noSample').style.display=S.samples.length?'none':'';
+  placeMarkers();
+}
+
+/* ===== Pointer events (mouse + sentuh) ===== */
+cv.addEventListener('pointerdown',e=>{
+  if(!S.img)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(S.tool==='pick'){S.aiming=true;showLoupe(e);return;}
+  pushUndo();S.brushing=true;S.lx=-1;S.ly=-1;const[x,y]=toImg(e);stroke(x,y);moveBrush(e);
 });
-
-function showColorPointer(x,y){
-  const p=$('colorPointer');
-  p.style.display='block';
-  p.style.left=x+'px';
-  p.style.top=y+'px';
-  // Auto-hide after 2s
-  clearTimeout(state._ptrTimer);
-  state._ptrTimer=setTimeout(()=>{p.style.display='none';},2000);
-}
-
-function setTargetColor(r,g,b){
-  state.targetColor=[r,g,b];
-  const hex='#'+[r,g,b].map(c=>c.toString(16).padStart(2,'0')).join('');
-  $('colorInput').value=hex;
-  $('colorFill').style.background=hex;
-  $('colorHex').textContent=hex.toUpperCase();
-  autoRemove();
-}
-
-/* ===== Color field (manual color picker) ===== */
-$('colorInput').addEventListener('input',e=>{
-  const hex=e.target.value;
-  $('colorFill').style.background=hex;
-  $('colorHex').textContent=hex.toUpperCase();
-  const r=parseInt(hex.slice(1,3),16);
-  const g=parseInt(hex.slice(3,5),16);
-  const b=parseInt(hex.slice(5,7),16);
-  state.targetColor=[r,g,b];
-  autoRemove();
+cv.addEventListener('pointermove',e=>{
+  if(!S.img)return;
+  if(S.tool==='pick'){if(S.aiming||e.pointerType==='mouse')showLoupe(e);return;}
+  moveBrush(e);
+  if(S.brushing){const[x,y]=toImg(e);stroke(x,y);}
 });
+cv.addEventListener('pointerup',e=>{
+  if(!S.img)return;
+  if(S.tool==='pick'&&S.aiming){S.aiming=false;const[x,y]=toImg(e);addSample(x,y);if(e.pointerType!=='mouse')hideLoupe();return;}
+  if(S.brushing){S.brushing=false;countRemoved();if(e.pointerType!=='mouse')$('brushCursor').style.display='none';}
+});
+cv.addEventListener('pointercancel',()=>{S.aiming=false;S.brushing=false;hideLoupe();$('brushCursor').style.display='none';});
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hideLoupe();$('brushCursor').style.display='none';}});
 
-/* ===== Auto-remove (color key + flood fill) ===== */
-function autoRemove(){
-  if(!state.targetColor||!state.origData)return;
-  const tol=+$('tolerance').value;
-  const mode=$('mode').value;
-  const feather=+$('feather').value;
-  const target=state.targetColor;
-  const thresh=tol*4.41; // sqrt(3*255^2)≈441
-  const cw=state.fcw,ch=state.fch;
-  const data=new Uint8ClampedArray(state.origData.data);
+function moveBrush(e){
+  const g=geom(),b=$('brushCursor'),d=Math.max(6,S.brushSize*g.k);
+  b.style.display='block';b.style.width=b.style.height=d+'px';
+  b.style.left=(e.clientX-g.r.left+g.ox)+'px';b.style.top=(e.clientY-g.r.top+g.oy)+'px';
+}
+S.brushSize=40;
 
-  function match(r,g,b){
-    const dr=r-target[0],dg=g-target[1],db=b-target[2];
-    return Math.sqrt(dr*dr+dg*dg+db*db)<=thresh;
-  }
-
-  let removed=0;
-  if(mode==='all'){
-    for(let i=0;i<data.length;i+=4){
-      if(match(data[i],data[i+1],data[i+2])){data[i+3]=0;removed++;}
-    }
-  }else{
-    // Flood fill from edges
-    const vis=new Uint8Array(cw*ch);
-    const q=new Int32Array(cw*ch);
-    let qh=0,qt=0;
-    // Seed from borders
-    for(let x=0;x<cw;x++){
-      const ti=x,bi=(ch-1)*cw+x;
-      if(!vis[ti]&&match(data[ti*4],data[ti*4+1],data[ti*4+2])){vis[ti]=1;q[qt++]=ti;}
-      if(!vis[bi]&&match(data[bi*4],data[bi*4+1],data[bi*4+2])){vis[bi]=1;q[qt++]=bi;}
-    }
-    for(let y=0;y<ch;y++){
-      const li=y*cw,ri=y*cw+cw-1;
-      if(!vis[li]&&match(data[li*4],data[li*4+1],data[li*4+2])){vis[li]=1;q[qt++]=li;}
-      if(!vis[ri]&&match(data[ri*4],data[ri*4+1],data[ri*4+2])){vis[ri]=1;q[qt++]=ri;}
-    }
-    while(qh<qt){
-      const idx=q[qh++];const x=idx%cw,y=(idx/cw)|0;
-      data[idx*4+3]=0;removed++;
-      if(x>0){const ni=idx-1;if(!vis[ni]&&match(data[ni*4],data[ni*4+1],data[ni*4+2])){vis[ni]=1;q[qt++]=ni;}}
-      if(x<cw-1){const ni=idx+1;if(!vis[ni]&&match(data[ni*4],data[ni*4+1],data[ni*4+2])){vis[ni]=1;q[qt++]=ni;}}
-      if(y>0){const ni=idx-cw;if(!vis[ni]&&match(data[ni*4],data[ni*4+1],data[ni*4+2])){vis[ni]=1;q[qt++]=ni;}}
-      if(y<ch-1){const ni=idx+cw;if(!vis[ni]&&match(data[ni*4],data[ni*4+1],data[ni*4+2])){vis[ni]=1;q[qt++]=ni;}}
-    }
-  }
-
-  // Feather edges
-  if(feather>0){
-    const orig=new Uint8ClampedArray(data);
-    const rad=feather;
-    for(let y=0;y<ch;y++){
-      for(let x=0;x<cw;x++){
-        const idx=(y*cw+x)*4;
-        if(orig[idx+3]===0){
-          let cnt=0,total=0;
-          for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){
-            const nx=x+dx,ny=y+dy;
-            if(nx>=0&&nx<cw&&ny>=0&&ny<ch){total++;if(orig[(ny*cw+nx)*4+3]>0)cnt++;}
-          }
-          if(cnt>0&&cnt<total)data[idx+3]=Math.round(255*(1-cnt/total)*0.4);
-        }
+/* ===== Hitung alpha otomatis (color key) ===== */
+function computeAuto(){
+  const w=S.w,h=S.h,N=S.N,o=S.orig,rm=S.rm,auto=S.auto;
+  rm.fill(0);
+  if(S.samples.length){
+    const T=+$('tolerance').value*4.41,T2=T*T,n=S.samples.length;
+    const sr=S.samples.map(s=>s.r),sg=S.samples.map(s=>s.g),sb=S.samples.map(s=>s.b);
+    const match=i=>{const p=i*4,r=o[p],g=o[p+1],b=o[p+2];
+      for(let k=0;k<n;k++){const a=r-sr[k],c=g-sg[k],d=b-sb[k];if(a*a+c*c+d*d<=T2)return true;}return false;};
+    const mode=$('mode').value;
+    if(mode==='all'){for(let i=0;i<N;i++)if(match(i))rm[i]=1;}
+    else{
+      const q=S.q;let qh=0,qt=0;
+      const seed=i=>{if(!rm[i]&&match(i)){rm[i]=1;q[qt++]=i;}};
+      if(mode==='edge'){
+        for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x);}
+        for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1);}
+      }else{S.samples.forEach(s=>seed(s.y*w+s.x));}
+      while(qh<qt){
+        const i=q[qh++],x=i%w;
+        if(x>0)seed(i-1);if(x<w-1)seed(i+1);if(i>=w)seed(i-w);if(i<N-w)seed(i+w);
       }
     }
+    // kikis tepi: area hapus melebar ke area simpan
+    const er=+$('erode').value;
+    for(let pass=0;pass<er;pass++){
+      const nx=new Uint8Array(rm);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const i=y*w+x;if(rm[i])continue;
+        if((x>0&&rm[i-1])||(x<w-1&&rm[i+1])||(y>0&&rm[i-w])||(y<h-1&&rm[i+w]))nx[i]=1;
+      }
+      rm.set(nx);
+    }
   }
-
-  state.fctx.putImageData(new ImageData(data,cw,ch),0,0);
-  renderPreview();
-  $('pixelCount').textContent=removed.toLocaleString('id-ID');
+  for(let i=0;i<N;i++)auto[i]=rm[i]?0:255;
+  const f=+$('feather').value;
+  if(f>0&&S.samples.length){blur(auto,w,h,f);}
+}
+/* box blur 1 kanal, 2 arah */
+function blur(a,w,h,r){
+  const d=2*r+1,t=new Uint8ClampedArray(a.length);
+  for(let y=0;y<h;y++){const row=y*w;let s=0;
+    for(let x=-r;x<=r;x++)s+=a[row+Math.min(w-1,Math.max(0,x))];
+    for(let x=0;x<w;x++){t[row+x]=(s+(d>>1))/d;s+=a[row+Math.min(w-1,x+r+1)]-a[row+Math.max(0,x-r)];}}
+  for(let x=0;x<w;x++){let s=0;
+    for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];
+    for(let y=0;y<h;y++){a[y*w+x]=(s+(d>>1))/d;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x];}}
 }
 
-/* ===== Sliders ===== */
-$('tolerance').addEventListener('input',e=>{$('tolVal').textContent=e.target.value;autoRemove();});
-$('feather').addEventListener('input',e=>{$('featherVal').textContent=e.target.value;autoRemove();});
-$('mode').addEventListener('change',autoRemove);
-$('brushSize').addEventListener('input',e=>{$('brushVal').textContent=e.target.value;state.brushSize=+e.target.value;updateBrushCursor();});
-$('fillMode').addEventListener('change',e=>{$('fillColor').classList.toggle('hidden',e.target.value!=='custom');});
-
-/* ===== Brush ===== */
-function setBrush(mode){
-  state.brushMode=state.brushMode===mode?null:mode;
-  $('btnErase').classList.toggle('on',state.brushMode==='erase');
-  $('btnRestore').classList.toggle('on',state.brushMode==='restore');
-  cv.style.cursor=state.brushMode?'none':'crosshair';
-  if(!state.brushMode)$('brushCursor').style.display='none';
+/* ===== Gabungkan auto + kuas manual → hasil ===== */
+function compose(x0,y0,x1,y1){
+  const w=S.w,o=S.orig,d=S.out.data,au=S.auto,m=S.man;
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+    const i=y*w+x,oa=o[i*4+3],mm=m[i];
+    d[i*4+3]=mm===1?0:mm===2?oa:(oa*au[i]/255+.5)|0;
+  }
+  S.fctx.putImageData(S.out,0,0,x0,y0,x1-x0,y1-y0);
 }
-
-cv.addEventListener('mousemove',e=>{
-  const rect=cv.getBoundingClientRect();
-  const x=e.clientX-rect.left;
-  const y=e.clientY-rect.top;
-  // Show brush cursor
-  if(state.brushMode){
-    const bc=$('brushCursor');
-    const r=Math.round(state.brushSize*state.scale/2);
-    bc.style.display='block';
-    bc.style.width=(r*2)+'px';
-    bc.style.height=(r*2)+'px';
-    bc.style.left=x+'px';
-    bc.style.top=y+'px';
-  }
-  // Brush stroke
-  if(state.brushing&&state.brushMode){
-    const fx=Math.round(x/rect.width*state.fcw);
-    const fy=Math.round(y/rect.height*state.fch);
-    brushStroke(fx,fy);
-  }
-});
-
-function updateBrushCursor(){
-  if(!state.brushMode)return;
-  const bc=$('brushCursor');
-  const r=Math.round(state.brushSize*state.scale/2);
-  bc.style.width=(r*2)+'px';
-  bc.style.height=(r*2)+'px';
+function countRemoved(){const d=S.out.data;let c=0;for(let i=3;i<d.length;i+=4)if(d[i]<128)c++;$('pixelCount').textContent=c.toLocaleString('id-ID');}
+function fullUpdate(){
+  const d=S.out.data,o=S.orig;
+  for(let i=0;i<d.length;i+=4){d[i]=o[i];d[i+1]=o[i+1];d[i+2]=o[i+2];} // RGB selalu dari asli
+  compose(0,0,S.w,S.h);countRemoved();renderPreview();
 }
+function schedule(){if(S.sched)return;S.sched=requestAnimationFrame(()=>{S.sched=0;computeAuto();fullUpdate();});}
 
-cv.addEventListener('mousedown',e=>{
-  if(state.brushMode){
-    state.brushing=true;
-    state.lastBX=-1;state.lastBY=-1;
-    const rect=cv.getBoundingClientRect();
-    const fx=Math.round((e.clientX-rect.left)/rect.width*state.fcw);
-    const fy=Math.round((e.clientY-rect.top)/rect.height*state.fch);
-    brushStroke(fx,fy);
-  }
-});
-cv.addEventListener('mouseup',()=>{state.brushing=false;state.lastBX=-1;state.lastBY=-1;});
-cv.addEventListener('mouseleave',()=>{state.brushing=false;$('brushCursor').style.display='none';});
-
-function brushStroke(cx,cy){
-  if(!state.brushMode)return;
-  const data=state.fctx.getImageData(0,0,state.fcw,state.fch);
-  const r=Math.max(1,Math.round(state.brushSize/2));
-  // Interpolate between last and current point
-  let pts=[[cx,cy]];
-  if(state.lastBX>=0){
-    const dx=cx-state.lastBX,dy=cy-state.lastBY;
-    const steps=Math.max(Math.abs(dx),Math.abs(dy));
-    for(let i=1;i<steps;i++)pts.push([Math.round(state.lastBX+dx*i/steps),Math.round(state.lastBY+dy*i/steps)]);
-  }
-  state.lastBX=cx;state.lastBY=cy;
+/* ===== Kuas ===== */
+function stroke(cx,cy){
+  const r=Math.max(1,S.brushSize/2|0),w=S.w,h=S.h,val=S.tool==='erase'?1:2;
+  const pts=[[cx,cy]];
+  if(S.lx>=0){const dx=cx-S.lx,dy=cy-S.ly,st=Math.max(Math.abs(dx),Math.abs(dy)),step=Math.max(1,r/3);
+    for(let i=step;i<st;i+=step)pts.push([Math.round(S.lx+dx*i/st),Math.round(S.ly+dy*i/st)]);}
+  S.lx=cx;S.ly=cy;
+  let ax0=w,ay0=h,ax1=0,ay1=0;
   for(const[px,py]of pts){
-    const bx0=Math.max(0,px-r),bx1=Math.min(state.fcw,px+r);
-    const by0=Math.max(0,py-r),by1=Math.min(state.fch,py+r);
-    for(let y=by0;y<by1;y++){
-      for(let x=bx0;x<bx1;x++){
-        const ddx=x-px,ddy=y-py;
-        if(ddx*ddx+ddy*ddy<=r*r){
-          const idx=(y*state.fcw+x)*4;
-          if(state.brushMode==='erase')data.data[idx+3]=0;
-          else if(state.brushMode==='restore'){const o=state.origData.data;data.data[idx]=o[idx];data.data[idx+1]=o[idx+1];data.data[idx+2]=o[idx+2];data.data[idx+3]=o[idx+3];}
-        }
-      }
-    }
+    const x0=Math.max(0,px-r),x1=Math.min(w,px+r+1),y0=Math.max(0,py-r),y1=Math.min(h,py+r+1);
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const dx=x-px,dy=y-py;if(dx*dx+dy*dy<=r*r)S.man[y*w+x]=val;}
+    ax0=Math.min(ax0,x0);ay0=Math.min(ay0,y0);ax1=Math.max(ax1,x1);ay1=Math.max(ay1,y1);
   }
-  state.fctx.putImageData(data,0,0);
-  renderPreview();
+  if(ax1>ax0&&ay1>ay0){compose(ax0,ay0,ax1,ay1);queuePreview();}
 }
-
-/* ===== Reset ===== */
-function resetImage(){
-  if(!state.origData)return;
-  state.fctx.putImageData(state.origData,0,0);
-  state.targetColor=null;
-  $('colorInput').value='#cccccc';
-  $('colorFill').style.background='#cccccc';
-  $('colorHex').textContent='#CCCCCC';
-  $('pixelCount').textContent='—';
-  $('colorPointer').style.display='none';
-  renderPreview();
-  UI.toast('Gambar direset','info');
+function pushUndo(){
+  const max=Math.max(2,Math.floor(80e6/S.N));
+  S.undo.push(new Uint8Array(S.man));if(S.undo.length>max)S.undo.shift();
 }
+$('btnUndo').onclick=()=>{
+  if(!S.undo.length){UI.toast('Tidak ada yang dibatalkan','info');return;}
+  S.man.set(S.undo.pop());compose(0,0,S.w,S.h);countRemoved();renderPreview();
+};
 
-/* ===== Download ===== */
-function downloadResult(){
-  if(!state.img)return;
-  const fillMode=$('fillMode').value;
-  let outCanvas;
-  if(fillMode==='transparent'){
-    outCanvas=state.fcv;
-  }else{
-    const fill=fillMode==='white'?'#ffffff':$('fillColor').value;
-    outCanvas=document.createElement('canvas');
-    outCanvas.width=state.fcw;outCanvas.height=state.fch;
-    const ctx=outCanvas.getContext('2d');
-    ctx.fillStyle=fill;
-    ctx.fillRect(0,0,outCanvas.width,outCanvas.height);
-    ctx.drawImage(state.fcv,0,0);
+/* ===== Slider & opsi ===== */
+[['tolerance','tolVal'],['erode','erodeVal'],['feather','featherVal']].forEach(([a,b])=>{
+  $(a).addEventListener('input',e=>{$(b).textContent=e.target.value;schedule();});
+});
+$('mode').addEventListener('change',schedule);
+$('brushSize').addEventListener('input',e=>{S.brushSize=+e.target.value;$('brushVal').textContent=e.target.value;});
+
+/* ===== Isi background (tanpa popup untuk warna utama) ===== */
+const FILLS=[['transparent','transparent'],['#ffffff','#ffffff'],['#000000','#000000'],['#f15bb5','#f15bb5'],['#9b5de5','#9b5de5'],['#f9a825','#f9a825'],['#5b8def','#5b8def'],['#3ddc84','#3ddc84']];
+function renderFill(){
+  const row=$('fillRow');row.innerHTML='';
+  FILLS.forEach(([v,c])=>{
+    const b=document.createElement('button');b.title=v==='transparent'?'Transparan':v;
+    b.className=(S.fill===v?'on':'')+(v==='transparent'?' checker':'');
+    if(v!=='transparent')b.style.background=c;
+    b.onclick=()=>setFill(v);row.appendChild(b);
+  });
+  const l=document.createElement('label');l.className='cust';l.title='Warna kustom';l.innerHTML='🎨<input type="color" value="#ffffff">';
+  l.querySelector('input').oninput=e=>setFill(e.target.value);row.appendChild(l);
+}
+function setFill(v){
+  S.fill=v;wrap.classList.toggle('checker',v==='transparent');
+  wrap.style.background=v==='transparent'?'':v;renderFill();
+}
+renderFill();
+
+/* ===== Reset & download ===== */
+$('btnReset').onclick=()=>{
+  if(!S.img)return;S.samples=[];S.man.fill(0);S.undo=[];
+  $('tolerance').value=30;$('tolVal').textContent=30;$('erode').value=0;$('erodeVal').textContent=0;
+  renderSamples();computeAuto();fullUpdate();UI.toast('Direset','info');
+};
+$('btnDl').onclick=()=>{
+  if(!S.img)return;let out=S.fcv;
+  if(S.fill!=='transparent'){
+    out=document.createElement('canvas');out.width=S.w;out.height=S.h;
+    const c=out.getContext('2d');c.fillStyle=S.fill;c.fillRect(0,0,S.w,S.h);c.drawImage(S.fcv,0,0);
   }
-  outCanvas.toBlob(blob=>{
-    if(!blob){UI.toast('Gagal membuat gambar','err');return;}
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
+  out.toBlob(b=>{
+    if(!b){UI.toast('Gagal membuat gambar','err');return;}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);
     a.download='bg-removed-'+Date.now().toString(36)+'.png';
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     UI.toast('PNG diunduh ✓','ok');
   },'image/png');
-}
+};
 </script>
 </body>
 </html>

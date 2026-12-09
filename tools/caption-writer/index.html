@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caption Writer — CISIPi</title>
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">✍️ Caption Writer</div><div style="width:80px"></div></div>
+<main class="tool-main">
+  <div class="two-col">
+    <div class="card">
+      <h2>Brief</h2>
+      <label>Topik / produk</label><textarea id="topic" placeholder="Contoh: tas anyaman rotan handmade, harga 120rb, cocok buat liburan"></textarea>
+      <label>Kata kunci (pisah koma)</label><input id="kw" placeholder="rotan, handmade, fashion lokal">
+      <label>Platform</label><div class="chips" id="plat"></div>
+      <label>Tone</label><div class="chips" id="tone"></div>
+      <div class="grid2"><div><label>Bahasa</label><select id="lang"><option value="id">Indonesia</option><option value="en">English</option></select></div>
+      <div><label>Panjang</label><select id="len"><option value="pendek">Pendek</option><option value="sedang" selected>Sedang</option><option value="panjang">Panjang</option></select></div></div>
+      <label>Call to action</label><input id="cta" placeholder="Klik link di bio / Order sekarang / Simpan pin ini">
+      <label><input type="checkbox" id="emo" checked> Pakai emoji</label>
+    </div>
+    <div>
+      <div class="card"><h2>Caption instan</h2><p class="hint" style="margin:-6px 0 10px">Dibuat dari template di browser — edit sesuai gaya kamu.</p><div id="caps"></div><button class="btn block mt" id="regen">🎲 Buat ulang</button></div>
+      <div class="card"><h2>Prompt untuk AI</h2><p class="hint" style="margin:-6px 0 10px">Salin, tempel ke ChatGPT / Claude / Gemini untuk hasil yang lebih kaya.</p><div class="outbox" id="prompt"></div><button class="btn secondary block mt" id="cp">📋 Salin prompt</button></div>
+    </div>
+  </div>
+</main>
+<script src="../../shared/core.js"></script>
+<script>
+const{UI,$}=window.CISIPI;
+const PLAT={Instagram:'caption Instagram',TikTok:'caption TikTok',Facebook:'post Facebook',Pinterest:'deskripsi Pinterest (SEO, keyword di awal)','YouTube Shorts':'deskripsi YouTube Shorts',X:'post X (maks 280 karakter)'};
+const TONES=['Santai','Profesional','Lucu','Persuasif','Inspiratif','Elegan'];
+let plat='Instagram',tone='Santai';
+const mk=(box,list,get,set)=>{const el=$(box);el.innerHTML='';list.forEach(v=>{const c=document.createElement('span');c.className='chip'+(get()===v?' on':'');c.textContent=v;c.onclick=()=>{set(v);mk(box,list,get,set);go()};el.appendChild(c)})};
+const draw=()=>{mk('plat',Object.keys(PLAT),()=>plat,v=>plat=v);mk('tone',TONES,()=>tone,v=>tone=v)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const T={
+ id:{
+  hook:{Santai:['Eh, kamu harus lihat ini {e1}','Jujur, ini bikin susah move on {e1}','Baru nemu dan langsung jatuh cinta {e1}'],Profesional:['Solusi tepat untuk kebutuhan Anda.','Kualitas yang bisa Anda andalkan.','Dirancang untuk hasil terbaik.'],Lucu:['Dompet: tolong jangan lihat ini {e1}','Niat cuma scroll, malah kepincut {e1}','Warning: bisa bikin khilaf {e1}'],Persuasif:['Stop scroll! Ini yang kamu cari {e1}','Jangan sampai kehabisan {e1}','Satu alasan kenapa kamu perlu ini {e1}'],Inspiratif:['Hal kecil, dampak besar {e1}','Mulai dari yang sederhana {e1}','Setiap langkah punya cerita {e1}'],Elegan:['Detail yang berbicara.','Sederhana, tapi berkelas.','Karya yang layak dimiliki.']},
+  body:{pendek:['{t}.','{t}!'],sedang:['{t}. Cocok buat kamu yang suka {k}.','Tentang {t} — {k}, semuanya ada di sini.'],panjang:['{t}.\n\nKenapa spesial? Karena {k} dipadukan dengan perhatian pada detail.\nCocok dipakai sehari-hari maupun momen spesial.','Cerita di balik {t}: dibuat dengan niat, {k}, dan kualitas yang terjaga.\n\nSimpan postingan ini supaya tidak lupa.']},
+  cta:'Klik link di bio sekarang {e2}'},
+ en:{
+  hook:{Santai:['Okay, you need to see this {e1}','Obsessed, honestly {e1}'],Profesional:['The right solution for your needs.','Quality you can rely on.'],Lucu:['My wallet: please look away {e1}','Came to scroll, stayed to shop {e1}'],Persuasif:['Stop scrolling — this is it {e1}','Don\'t miss out {e1}'],Inspiratif:['Small things, big impact {e1}','Start simple {e1}'],Elegan:['Details that speak.','Simple, yet refined.']},
+  body:{pendek:['{t}.'],sedang:['{t}. Perfect if you love {k}.'],panjang:['{t}.\n\nWhy it stands out: {k}, crafted with care.\nMade for everyday life and special moments.']},
+  cta:'Tap the link in bio {e2}'}
+};
+const EM={Santai:['😍','👉'],Profesional:['✅','📩'],Lucu:['😂','🛒'],Persuasif:['🔥','🛍️'],Inspiratif:['✨','💛'],Elegan:['🤍','✨']};
+function build(){
+  const L=T[$('lang').value],t=$('topic').value.trim()||'produk kamu',kw=$('kw').value.split(',').map(s=>s.trim()).filter(Boolean),k=kw.length?kw.join(', '):($('lang').value==='id'?'kualitas terbaik':'great quality'),emo=$('emo').checked;
+  const e=EM[tone],cta=($('cta').value.trim()||L.cta.replace('{e2}','')).trim();
+  const fill=s=>s.replace(/\{e1\}/g,emo?e[0]:'').replace(/\{e2\}/g,emo?e[1]:'').replace(/\{t\}/g,t).replace(/\{k\}/g,k).replace(/ +([.!])/g,'$1').trim();
+  const out=[];
+  for(let i=0;i<3;i++){let s=fill(pick(L.hook[tone]))+'\n\n'+fill(pick(L.body[$('len').value]))+'\n\n'+cta+(emo?' '+e[1]:'');
+    if(plat==='X')s=s.replace(/\n\n/g,' ').slice(0,280);
+    if(plat==='Pinterest')s=(kw[0]?kw[0]+' — ':'')+fill(pick(L.body[$('len').value]))+' '+cta;
+    out.push(s)}
+  return out;
+}
+function caps(){
+  const box=$('caps');box.innerHTML='';
+  build().forEach(s=>{const d=document.createElement('div');d.className='mb';d.innerHTML='<div class="outbox"></div><div class="row between mt"><span class="small muted">'+s.length+' karakter</span><button class="btn small secondary">📋 Salin</button></div>';
+    d.querySelector('.outbox').textContent=s;d.querySelector('button').onclick=()=>cp(s);box.appendChild(d)});
+}
+function prompt(){
+  const t=$('topic').value.trim()||'[isi topik/produk]',kw=$('kw').value.trim(),lang=$('lang').value==='id'?'Bahasa Indonesia':'English';
+  const p=`Kamu adalah copywriter media sosial berpengalaman. Buatkan 3 variasi ${PLAT[plat]} dalam ${lang}.\n\nTopik/produk: ${t}\n`+(kw?`Kata kunci wajib masuk: ${kw}\n`:'')+`Tone: ${tone}\nPanjang: ${$('len').value}\nEmoji: ${$('emo').checked?'ya, secukupnya':'jangan pakai emoji'}\nCall to action: ${$('cta').value.trim()||'pilih yang paling cocok'}\n\nAturan:\n- Kalimat pertama harus hook yang bikin berhenti scroll.\n- Jangan mengarang klaim, harga, atau fakta yang tidak ada di brief.\n- Setiap variasi punya sudut pandang berbeda.\n- Akhiri dengan CTA yang jelas.`;
+  $('prompt').textContent=p;return p;
+}
+const cp=async s=>{try{await navigator.clipboard.writeText(s);UI.toast('Disalin ✓','ok')}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();UI.toast('Disalin ✓','ok')}};
+const go=()=>{caps();prompt()};
+['topic','kw','lang','len','cta','emo'].forEach(i=>$(i).addEventListener('input',go));
+$('regen').onclick=caps;$('cp').onclick=()=>cp(prompt());
+draw();go();
+</script>
+</body>
+</html>

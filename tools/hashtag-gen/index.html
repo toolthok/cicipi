@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hashtag Generator — CISIPi</title>
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>.tag{cursor:pointer}.tag.off{opacity:.35}</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">#️⃣ Hashtag Generator</div><div style="width:80px"></div></div>
+<main class="tool-main">
+  <div class="two-col">
+    <div class="card">
+      <h2>Input</h2>
+      <label>Topik / kata kunci (pisah koma)</label><textarea id="kw" placeholder="Contoh: tas rotan, fashion lokal, liburan"></textarea>
+      <label>Niche</label><div class="chips" id="niche"></div>
+      <label>Platform</label><div class="chips" id="plat"></div>
+      <label><input type="checkbox" id="loc" checked> Sertakan tag Indonesia</label>
+      <button class="btn block mt" id="gen">⚡ Generate</button>
+    </div>
+    <div>
+      <div class="card"><h2>Hasil <span class="muted small" id="cnt"></span></h2>
+        <p class="hint" style="margin:-6px 0 10px">Ketuk tag untuk mematikan/menyalakan. Saran jumlah menyesuaikan platform.</p>
+        <div class="chips" id="out"></div>
+        <div class="outbox mt" id="txt"></div>
+        <div class="row mt"><button class="btn" id="cpAll">📋 Salin</button><button class="btn secondary" id="shuf">🎲 Acak ulang</button></div>
+      </div>
+      <div class="card"><h2>Prompt untuk AI</h2><div class="outbox" id="prompt"></div><button class="btn secondary block mt" id="cpP">📋 Salin prompt</button></div>
+    </div>
+  </div>
+</main>
+<script src="../../shared/core.js"></script>
+<script>
+const{UI,$}=window.CISIPI;
+const PL={Instagram:[15,'maks 30, ideal 8–15'],TikTok:[5,'ideal 3–6'],Pinterest:[10,'ideal 5–10, taruh di deskripsi'],Facebook:[3,'ideal 1–3'],X:[2,'ideal 1–2'],'YouTube':[5,'ideal 3–5']};
+const NICHE={Umum:['fyp','viral','trending','explore','inspirasi','rekomendasi'],Fashion:['ootd','fashionstyle','outfitinspo','lokalpride','styleinspo','tasfashion'],Kuliner:['kulinerindonesia','foodie','jajanan','resepmudah','makanenak','cafehits'],Travel:['travelindonesia','liburan','wisataindonesia','explorenusantara','traveltips','staycation'],Bisnis:['umkm','bisnisonline','jualanonline','entrepreneur','bisnisrumahan','digitalmarketing'],Tech:['teknologi','gadget','tipsandroid','aplikasi','produktivitas','ai'],Fitness:['hidupsehat','olahraga','workoutathome','healthylifestyle','fitnessmotivation','dietsehat'],'Home Decor':['homedecor','dekorasirumah','interiorideas','rumahminimalis','diyhome','roomtour'],Beauty:['skincareroutine','makeuptutorial','beautytips','glowingskin','reviewskincare','selfcare'],Parenting:['parentingtips','mamamuda','tumbuhkembang','ibudananak','mpasi','kidsactivities']};
+const LOC=['indonesia','indonesiaaja','bangga_lokal','produklokal','karyaanakbangsa','jakarta','bandung','yogyakarta','surabaya','bali'];
+let nic='Umum',plat='Instagram',tags=[];
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mk=(box,list,get,set)=>{const el=$(box);el.innerHTML='';list.forEach(v=>{const c=document.createElement('span');c.className='chip'+(get()===v?' on':'');c.textContent=v;c.onclick=()=>{set(v);mk(box,list,get,set);if(tags.length)gen()};el.appendChild(c)})};
+function gen(){
+  const kws=$('kw').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean),set=new Set();
+  kws.forEach(k=>{const s=slug(k);if(!s)return;set.add(s);const w=k.toLowerCase().split(/\s+/).map(slug).filter(x=>x.length>2);w.forEach(x=>set.add(x));
+    ['tips','ideas','inspirasi','indonesia','murah','terbaru'].forEach(sfx=>set.add(s+sfx));['ide','rekomendasi','jualan'].forEach(p=>set.add(p+s))});
+  const pool=[...NICHE[nic],...(nic==='Umum'?[]:NICHE.Umum.slice(0,3))];
+  const core=shuffle([...set]);
+  const out=[...core.slice(0,Math.ceil(PL[plat][0]*.6)),...shuffle(pool).slice(0,Math.ceil(PL[plat][0]*.5)),...($('loc').checked?shuffle(LOC).slice(0,2):[])];
+  tags=[...new Set(out)].slice(0,PL[plat][0]+3).map(t=>({t:'#'+t,on:true}));
+  show();
+}
+function show(){
+  const box=$('out');box.innerHTML='';
+  tags.forEach(x=>{const c=document.createElement('span');c.className='chip tag on'+(x.on?'':' off');c.textContent=x.t;c.onclick=()=>{x.on=!x.on;show()};box.appendChild(c)});
+  const on=tags.filter(x=>x.on).map(x=>x.t);$('txt').textContent=on.join(' ')||'—';
+  $('cnt').textContent=`· ${on.length} tag · ${plat}: ${PL[plat][1]}`;
+  $('prompt').textContent=`Buatkan ${PL[plat][0]} hashtag ${plat} untuk konten tentang: ${$('kw').value.trim()||'[isi topik]'}.\nNiche: ${nic}. Campur: 30% hashtag besar/umum, 40% menengah, 30% spesifik niche.\nSertakan beberapa hashtag berbahasa Indonesia. Hindari hashtag yang dilarang/spam. Berikan dalam satu baris, dipisah spasi.`;
+}
+const cp=async s=>{try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}UI.toast('Disalin ✓','ok')};
+$('gen').onclick=()=>{if(!$('kw').value.trim()){UI.toast('Isi topik dulu','warn');return}gen()};
+$('shuf').onclick=gen;$('cpAll').onclick=()=>cp($('txt').textContent);$('cpP').onclick=()=>cp($('prompt').textContent);
+mk('niche',Object.keys(NICHE),()=>nic,v=>nic=v);mk('plat',Object.keys(PL),()=>plat,v=>plat=v);show();
+</script>
+</body>
+</html>

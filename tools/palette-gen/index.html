@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Palette Generator — CISIPi</title>
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.pal{display:flex;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);min-height:150px}
+.sw{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 6px;cursor:pointer;font:700 12px ui-monospace,Menlo,monospace;text-align:center;transition:flex .2s}
+.sw:hover{flex:1.4}
+.sw small{font:600 10px var(--font-body);opacity:.75;display:block}
+@media(max-width:560px){.pal{flex-direction:column}.sw{flex-direction:row;justify-content:space-between;align-items:center;min-height:52px;padding:0 14px}}
+#pv{width:100%;max-height:200px;object-fit:contain;border-radius:10px;background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">🌈 Palette Generator</div><div style="width:80px"></div></div>
+<main class="tool-main">
+  <div class="seg mb"><button data-m="photo" class="on">📷 Dari foto</button><button data-m="harm">🎨 Dari warna</button></div>
+  <div class="two-col">
+    <div>
+      <div class="pal" id="pal"></div>
+      <p class="hint center">Ketuk warna untuk menyalin HEX. Teks otomatis hitam/putih sesuai kontras.</p>
+      <div class="card mt"><h2>Export</h2>
+        <div class="seg mb" id="ex"><button data-f="css" class="on">CSS</button><button data-f="hex">HEX</button><button data-f="rgb">RGB</button><button data-f="json">JSON</button></div>
+        <div class="outbox" id="exOut" style="font-family:ui-monospace,Menlo,monospace;font-size:13px"></div>
+        <button class="btn block mt" id="cpEx">📋 Salin</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="photoBox">
+        <h2>Foto</h2>
+        <div id="drop" class="dropzone" style="padding:24px 12px"><b style="font-size:15px">Pilih / lepas foto</b><p>warna dominan diambil otomatis</p><input type="file" id="file" accept="image/*"></div>
+        <img id="pv" class="hidden" alt="">
+        <label>Jumlah warna: <span id="nv">5</span></label><input type="range" id="n" min="3" max="8" value="5">
+      </div>
+      <div id="harmBox" class="hidden">
+        <h2>Warna dasar</h2>
+        <label>Warna</label><input type="color" id="base" value="#9b5de5">
+        <label>Harmoni</label>
+        <select id="harm"><option value="analog">Analogous</option><option value="comp">Complementary</option><option value="split">Split complementary</option><option value="tri">Triadic</option><option value="tetra">Tetradic</option><option value="mono">Monochromatic</option></select>
+        <button class="btn secondary block mt" id="rnd">🎲 Acak warna dasar</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../../shared/core.js"></script>
+<script>
+const{UI,$}=window.CISIPI;
+let mode='photo',cols=[],fmt='css';
+const H=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+const P=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;let h=0,s=0;
+  if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s*100,l*100]}
+function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(100,s))/100;l=Math.max(0,Math.min(100,l))/100;
+  const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return H(f(0)*255,f(8)*255,f(4)*255)}
+const lum=h=>{const[r,g,b]=P(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const ink=h=>lum(h)>.4?'#111':'#fff';
+
+/* ----- dari foto: kuantisasi + pengelompokan (k-means ringan) ----- */
+function extract(img,k){
+  const c=document.createElement('canvas'),s=Math.min(1,96/Math.max(img.naturalWidth,img.naturalHeight));
+  c.width=Math.max(1,img.naturalWidth*s|0);c.height=Math.max(1,img.naturalHeight*s|0);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height).data,px=[];
+  for(let i=0;i<d.length;i+=4)if(d[i+3]>200)px.push([d[i],d[i+1],d[i+2]]);
+  if(!px.length)return[];
+  // inisialisasi: farthest-point
+  const cen=[px[Math.floor(px.length/2)].slice()];
+  while(cen.length<k){let best=null,bd=-1;for(let i=0;i<px.length;i+=3){const p=px[i];let md=1e9;for(const q of cen){const dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(dd<md)md=dd}if(md>bd){bd=md;best=p}}cen.push(best.slice())}
+  let cnt=[];
+  for(let it=0;it<8;it++){
+    const sum=cen.map(()=>[0,0,0,0]);
+    for(const p of px){let bi=0,bd=1e9;cen.forEach((q,i)=>{const dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(dd<bd){bd=dd;bi=i}});const a=sum[bi];a[0]+=p[0];a[1]+=p[1];a[2]+=p[2];a[3]++}
+    sum.forEach((a,i)=>{if(a[3]){cen[i]=[a[0]/a[3],a[1]/a[3],a[2]/a[3]]}});cnt=sum.map(a=>a[3]);
+  }
+  return cen.map((c,i)=>({h:H(...c),n:cnt[i]})).filter(o=>o.n>0).sort((a,b)=>b.n-a.n).map(o=>o.h);
+}
+/* ----- harmoni ----- */
+function harmony(hex,type){
+  const[h,s,l]=rgb2hsl(...P(hex));
+  const rot={analog:[-40,-20,0,20,40],comp:[0,0,180,180,0],split:[0,150,210,0,180],tri:[0,120,240,60,180],tetra:[0,90,180,270,45]};
+  if(type==='mono')return[l-30,l-15,l,l+15,l+30].map(L=>hsl2hex(h,s,Math.max(8,Math.min(94,L))));
+  return rot[type].map((d,i)=>hsl2hex(h+d,s,i===0||type==='analog'?l:l+(i%2?12:-8)));
+}
+function show(){
+  const pal=$('pal');pal.innerHTML='';
+  if(!cols.length){pal.innerHTML='<div class="sw" style="background:var(--card);color:var(--muted);align-items:center;justify-content:center;cursor:default">Belum ada warna</div>';$('exOut').textContent='—';return}
+  cols.forEach(c=>{const d=document.createElement('div');d.className='sw';d.style.background=c;d.style.color=ink(c);
+    const r=P(c);d.innerHTML=c+'<small>rgb('+r.join(', ')+')</small>';d.onclick=()=>cp(c);pal.appendChild(d)});
+  $('exOut').textContent=exp();
+}
+const exp=()=>fmt==='css'?':root{\n'+cols.map((c,i)=>`  --color-${i+1}: ${c};`).join('\n')+'\n}':fmt==='hex'?cols.join(', '):fmt==='rgb'?cols.map(c=>'rgb('+P(c).join(', ')+')').join('\n'):JSON.stringify(cols,null,2);
+const cp=async s=>{try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}UI.toast('Disalin '+(s.length<12?s:'✓'),'ok')};
+/* ----- UI ----- */
+document.querySelectorAll('.seg')[0].onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
+  e.currentTarget.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  $('photoBox').classList.toggle('hidden',mode!=='photo');$('harmBox').classList.toggle('hidden',mode!=='harm');
+  if(mode==='harm')genH();else genP()};
+$('ex').onclick=e=>{const b=e.target.closest('button');if(!b)return;fmt=b.dataset.f;$('ex').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show()};
+$('cpEx').onclick=()=>cols.length&&cp(exp());
+let img=null;const drop=$('drop');
+drop.onclick=()=>$('file').click();drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files[0])};
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+function load(f){if(!f||!/^image\//.test(f.type)){UI.toast('File bukan gambar','err');return}
+  const i=new Image();i.onload=()=>{img=i;$('pv').src=i.src;$('pv').classList.remove('hidden');genP()};i.src=URL.createObjectURL(f)}
+function genP(){$('nv').textContent=$('n').value;cols=img?extract(img,+$('n').value):[];show()}
+function genH(){cols=harmony($('base').value,$('harm').value);show()}
+$('n').oninput=genP;$('base').oninput=genH;$('harm').onchange=genH;
+$('rnd').onclick=()=>{$('base').value=hsl2hex(Math.random()*360,55+Math.random()*30,45+Math.random()*15);genH()};
+show();
+</script>
+</body>
+</html>

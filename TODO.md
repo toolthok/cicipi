@@ -11,6 +11,11 @@
 - [x] Prompt mode (lengkap & sederhana)
 - [x] Logo branding (ungu-pink-orange gradient)
 - [x] Favicon & Open Graph tags
+- [x] BG Remover (tool terpisah) — pipet + kaca pembesar di gambar (tanpa popup), multi-warna, mode area/tepi/semua, kikis & halus tepi, kuas + undo, dukung sentuh
+- [x] Image Resizer — preset Pinterest/IG/Story/YouTube/FB/X + kustom, crop/utuh/blur, ZIP
+- [x] Caption Writer — template instan + prompt siap tempel ke AI
+- [x] Hashtag Generator — dari kata kunci + niche, batas per platform
+- [x] Palette Generator — dari foto (k-means) atau harmoni warna, export CSS/HEX/RGB/JSON
 
 ---
 
@@ -37,19 +42,14 @@
 
 ## 🆕 Tool Baru untuk Ditambahkan
 
-### Phase 1 (Segera)
-| # | Tool | Kategori | Effort | Status |
-|---|------|----------|--------|--------|
-| 2 | **Background Remover** | Image | Kecil | 🕐 Belum mulai — ekstrak dari PinStudio |
-| 3 | **Image Resizer** | Image | Kecil | 🕐 Belum mulai |
-| 4 | **Caption Writer** | AI Text | Sedang | 🕐 Belum mulai — AI prompt copy-paste |
-| 5 | **Hashtag Generator** | AI Text | Sedang | 🕐 Belum mulai |
+### Phase 1 (Selesai)
+Background Remover, Image Resizer, Caption Writer, Hashtag Generator — ✅ live.
 
 ### Phase 2
 | # | Tool | Kategori | Effort |
 |---|------|----------|--------|
 | 6 | QR Code Generator | Design | Kecil |
-| 7 | Color Palette Generator | Design | Kecil |
+| 7 | ~~Color Palette Generator~~ ✅ | Design | Kecil |
 | 8 | Content Calendar | Planning | Besar |
 | 9 | Trend Finder | Research | Sedang |
 | 10 | Brand Kit | Asset | Sedang |
