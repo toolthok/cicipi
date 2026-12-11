@@ -196,7 +196,7 @@ function preview(){
   play();pvTimer=setInterval(play,2400);
 }
 
-const D={src:'yt',link:'',topic:'',script:'',dur:30,lang:'Indonesia santai',ratio:'9:16',plat:'TikTok',cta:'',style:0,eng:'html',note:'',step:0,grp:'Semua'};
+const D={src:'yt',link:'',trans:'',topic:'',script:'',dur:30,lang:'Indonesia santai',ratio:'9:16',plat:'TikTok',cta:'',style:0,eng:'html',note:'',step:0,grp:'Semua'};
 Object.assign(D,Store.get());
 
 function opts(box,list,key,after){const el=$(box);el.innerHTML='';list.forEach(o=>{const d=document.createElement('div');d.className='opt'+(D[key]===o.id?' on':'');d.innerHTML=`<div class="t">${esc(o.t)}</div><div class="d">${esc(o.d)}</div>`;d.onclick=()=>{D[key]=o.id;persist();render()};el.appendChild(d)})}
@@ -204,11 +204,13 @@ function chips(box,list,key){const el=$(box);el.innerHTML='';list.forEach(v=>{co
 
 function srcExtra(){
   const el=$('srcExtra');
-  if(D.src==='yt')el.innerHTML='<label>Link YouTube</label><input id="link" type="url" placeholder="https://youtube.com/watch?v=..." value="'+esc(D.link)+'">';
-  else if(D.src==='vo')el.innerHTML='<div class="callout">Unggah file audio voice-over di chat AI bersamaan dengan prompt. Prompt akan meminta AI menyelaraskan adegan dengan suaramu.</div>';
-  else if(D.src==='clip')el.innerHTML='<div class="callout">Unggah klip videomu di chat AI bersamaan dengan prompt. Prompt akan meminta AI menambah teks, transisi, dan motion di atasnya.</div>';
+  const tr=lbl=>`<label>${lbl}</label><textarea id="trans" style="min-height:110px" placeholder="Tempel teks isi videonya di sini. Prompt jadi tetap jalan walau AI tidak bisa membuka link atau file.">${esc(D.trans)}</textarea>`;
+  if(D.src==='yt')el.innerHTML='<label>Link YouTube</label><input id="link" type="url" placeholder="https://youtube.com/watch?v=..." value="'+esc(D.link)+'">'+tr('Transkrip / ringkasan (disarankan)')+'<p class="hint">Banyak AI tidak bisa membuka YouTube. Di YouTube: ⋯ → Tampilkan transkrip, salin, tempel di sini.</p>';
+  else if(D.src==='vo')el.innerHTML=tr('Transkrip voice-over (disarankan)')+'<p class="hint">Unggah juga file audionya di chat AI. Kalau AI tidak bisa mendengar, transkrip ini yang dipakai.</p>';
+  else if(D.src==='clip')el.innerHTML=tr('Deskripsi / transkrip klip (disarankan)')+'<p class="hint">Unggah juga klipnya di chat AI. Kalau AI tidak bisa melihat, deskripsi ini yang dipakai.</p>';
   else el.innerHTML='<div class="callout">Cukup isi topik dan (kalau ada) naskah di langkah 2.</div>';
   const l=$('link');if(l)l.oninput=()=>{D.link=l.value;persist();summary()};
+  const t=$('trans');if(t)t.oninput=()=>{D.trans=t.value;persist()};
 }
 
 function scenes(){
@@ -223,22 +225,23 @@ const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
 function build(){
   const s=ST[D.style],sc=scenes();
   const srcTxt={
-    yt:`Sumber: video YouTube ${D.link||'[tempel link di sini]'}. Ambil poin-poin utamanya, lalu ringkas jadi video pendek. Kalau kamu tidak bisa membuka link, minta aku menempelkan transkripnya.`,
-    vo:'Sumber: voice-over rekamanku (aku unggah file audionya di chat ini). Tanyakan transkrip atau penanda waktu kalau perlu, lalu sinkronkan setiap adegan dengan suara.',
-    clip:'Sumber: klip video milikku (aku unggah di chat ini). Pakai footage itu sebagai dasar, tambahkan teks, transisi, dan elemen motion di atasnya tanpa menutupi subjek.',
+    yt:`Sumber: video YouTube ${D.link||'(tanpa link)'}. Ambil poin utamanya lalu ringkas jadi video pendek.`,
+    vo:'Sumber: voice-over rekamanku. Sinkronkan adegan dengan isi suara.',
+    clip:'Sumber: klip video milikku. Tambahkan teks, transisi, dan elemen motion di atasnya tanpa menutupi subjek.',
     txt:'Sumber: hanya teks dari aku. Semua visual dibuat dari nol memakai bentuk, tipografi, dan ikon.'}[D.src];
+  const bahan=D.trans.trim()?`\nBAHAN (isi sumber, dari aku — pakai ini sebagai acuan utama)\n${D.trans.trim()}\n`:'';
   const plan=sc?sc.map(r=>`${r.n}. [${fmt(r.from)}–${fmt(r.from+r.d)} dtk] ${r.text}`).join('\n')
     :`Belum ada naskah. Susun sendiri: hook 0–3 detik, 3–5 poin inti, lalu penutup dengan ajakan. Total ${D.dur} detik.`;
   const eng=D.eng==='remotion'
     ?'Buat proyek Remotion (React + TypeScript): struktur folder lengkap, satu komponen per adegan, durasi dan fps di konfigurasi, serta perintah untuk preview dan render MP4. Jelaskan cara menjalankannya langkah demi langkah.'
     :'Buat SATU file HTML (CSS + JavaScript, tanpa library eksternal selain font) yang memutar animasi otomatis sesuai urutan adegan, dengan tombol putar ulang. Ukuran kanvas mengikuti rasio dan tampil pas di layar.';
-  return `Kamu adalah motion designer. Buatkan video motion graphics sesuai brief ini.
+  return `Kamu adalah motion designer. Ini adalah TUGAS PRODUKSI, bukan percakapan: jangan membalas dengan obrolan, sapaan, atau pertanyaan pembuka. Langsung kerjakan sesuai brief.
 
 TUJUAN
 Judul / topik: ${D.topic||'[isi topik]'}
 Platform: ${D.plat}. Rasio ${D.ratio}. Durasi total ${D.dur} detik. Bahasa teks: ${D.lang}.
 ${srcTxt}
-
+${bahan}
 GAYA: ${s[0]} (L${String(D.style+1).padStart(2,'0')} · ${s[1]})
 Warna latar ${s[2]}, teks ${s[3]}, aksen ${s[4]}.
 Font: ${fontName(D.style)} (Google Fonts), judul besar, teks pendek.
@@ -259,7 +262,13 @@ ATURAN
 - Teks besar dan terbaca di layar ponsel; jaga area aman ${D.ratio==='9:16'?'(sisakan ruang atas dan bawah untuk UI platform)':'di tepi layar'}.
 - Satu ide per adegan, teks singkat, ritme enak ditonton.
 - Setiap adegan punya animasi masuk dan keluar yang jelas.
-- Sebelum membuat, tulis dulu storyboard singkat per adegan dan tanyakan kalau ada yang kurang jelas.${D.note?'\n\nCATATAN TAMBAHAN\n'+D.note:''}`;
+- Mulai balasan dengan storyboard singkat per adegan, lalu langsung lanjut ke hasil akhir dalam balasan yang sama.
+
+JIKA ADA KENDALA (wajib diikuti)
+- Kalau kamu tidak bisa membuka link, mendengar audio, atau melihat video/file: JANGAN berhenti dan JANGAN beralih jadi chat biasa. Tulis satu baris di awal, contoh "Catatan: link tidak bisa dibuka, memakai BAHAN dan naskah.", lalu tetap kerjakan memakai topik, naskah, dan BAHAN di atas.
+- Kalau bahan benar-benar kurang, buat asumsi yang masuk akal, tulis asumsinya di baris catatan, dan tetap hasilkan videonya.
+- Jangan mengarang isi dari link atau file yang tidak bisa kamu baca; tandai bagian itu sebagai asumsi.
+- Pertanyaan boleh ditaruh di PALING AKHIR balasan, setelah hasil lengkap, bukan sebelumnya.${D.note?'\n\nCATATAN TAMBAHAN\n'+D.note:''}`;
 }
 
 function summary(){
@@ -293,6 +302,7 @@ function render(){
 $('prev').onclick=()=>{D.step=Math.max(0,D.step-1);persist();render();scrollTo(0,0)};
 $('next').onclick=()=>{D.step=Math.min(3,D.step+1);persist();render();scrollTo(0,0)};
 $('submit').onclick=()=>{if(!D.topic.trim()){UI.toast('Isi judul / topik dulu di langkah 2','warn');D.step=1;persist();render();return}
+  if(D.src!=='txt'&&!D.trans.trim()&&!D.script.trim())UI.toast('Tips: tempel transkrip atau naskah supaya prompt tetap jalan kalau AI tak bisa buka link/file','warn');
   $('out').textContent=build();$('outCard').style.display='';$('outCard').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('cp').onclick=async()=>{const t=$('out').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}UI.toast('Prompt disalin','ok')};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').textContent],{type:'text/plain'}));a.download='prompt-video-motion.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
