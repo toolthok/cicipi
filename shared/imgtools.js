@@ -82,5 +82,45 @@ I.picker=(cv,src,onPick)=>{
   window.addEventListener('resize',marks);
   return{setSamples:l=>{list=l;marks()},refresh:marks};
 };
+
+/* ===== Hapus latar AI di browser (Transformers.js, jalan lokal; model diunduh sekali lalu di-cache browser) ===== */
+I.AI={lib:'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.0',
+  models:{potret:{id:'Xenova/modnet',label:'Potret / orang (±23 MB, cepat)',mb:23},objek:{id:'onnx-community/BiRefNet_lite-ONNX',label:'Produk / objek (±224 MB, berat)',mb:224}}};
+let _T=null;const _M={};
+function maskToAlpha(d,w,h,ch,sw,sh){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),id=x.createImageData(w,h);
+  for(let i=0;i<w*h;i++){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=255;id.data[i*4+3]=ch===4?d[i*4+3]:d[i*ch]}x.putImageData(id,0,0);
+  const m=document.createElement('canvas');m.width=sw;m.height=sh;const mx=m.getContext('2d',{willReadFrequently:true});mx.drawImage(c,0,0,sw,sh);
+  const md=mx.getImageData(0,0,sw,sh).data,a=new Uint8ClampedArray(sw*sh);for(let i=0;i<a.length;i++)a[i]=md[i*4+3];return a}
+/* src: kanvas; kind: 'potret'|'objek'; hasil: Uint8ClampedArray alpha berukuran src */
+I.aiMask=async(src,kind,status)=>{status=status||(()=>{});const cfg=I.AI.models[kind]||I.AI.models.potret;
+  if(!_T){status('Memuat mesin AI…');_T=await import(I.AI.lib)}
+  const prog=p=>{if(p&&p.status==='progress'&&p.total)status('Mengunduh model AI… '+Math.round(p.progress)+'%')};
+  const blob=await new Promise(r=>src.toBlob(r,'image/png'));
+  if(kind==='objek'){
+    if(!_M.objek){status('Mengunduh model objek (sekali saja)…');_M.objek={model:await _T.AutoModel.from_pretrained(cfg.id,{dtype:'fp32',progress_callback:prog}),proc:await _T.AutoProcessor.from_pretrained(cfg.id)}}
+    status('Memproses gambar…');const image=await _T.RawImage.fromBlob(blob),{pixel_values}=await _M.objek.proc(image),{output_image}=await _M.objek.model({input_image:pixel_values});
+    const mk=await _T.RawImage.fromTensor(output_image[0].sigmoid().mul(255).to('uint8')).resize(image.width,image.height);
+    return maskToAlpha(mk.data,mk.width,mk.height,mk.channels,src.width,src.height)}
+  if(!_M.potret){status('Mengunduh model potret (sekali saja)…');_M.potret=await _T.pipeline('background-removal',cfg.id,{dtype:'fp32',progress_callback:prog})}
+  status('Memproses gambar…');const url=URL.createObjectURL(blob);let out;try{out=await _M.potret(url)}finally{URL.revokeObjectURL(url)}
+  const im=Array.isArray(out)?out[0]:out;return maskToAlpha(im.data,im.width,im.height,im.channels,src.width,src.height)};
+
+/* widget siap pakai: I.aiWidget({getSrc,onMask,onClear,hasMask}) -> elemen DOM */
+const wcss=document.createElement('style');
+wcss.textContent='.aiw{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px}.aiw b{font:700 12px var(--font-head);color:var(--brand2);text-transform:uppercase;letter-spacing:.05em}.aiw select{margin:6px 0}.aiw .st{font-size:12px;color:var(--muted);margin-top:6px;min-height:16px}.aiw details{margin-top:8px;font-size:12px;color:var(--muted)}.aiw details summary{cursor:pointer;color:var(--text);font-weight:600}.aiw textarea{font-size:12px;min-height:84px}';
+document.head.appendChild(wcss);
+const CHROMA='Ganti latar belakang foto ini menjadi warna hijau polos (#00FF00) yang rata, tanpa bayangan dan tanpa gradasi. Jangan mengubah orang/objeknya sama sekali (bentuk, warna, tepi rambut). Hasilkan gambar dengan ukuran dan posisi objek yang sama.';
+I.aiWidget=o=>{const w=document.createElement('div');w.className='aiw';
+  w.innerHTML='<b>🤖 Hapus otomatis (AI di browser)</b><select>'+Object.entries(I.AI.models).map(([k,m])=>`<option value="${k}">${m.label}</option>`).join('')+'</select>'+
+   '<div class="row"><button class="btn small" data-a="run">🤖 Jalankan</button><button class="btn small ghost hidden" data-a="clr">↺ Kembali ke manual</button></div><div class="st"></div>'+
+   '<details><summary>Alternatif: lewat chat AI</summary><p>Minta chat AI yang bisa edit gambar mengganti latar jadi hijau polos. Unduh hasilnya, pilih lagi sebagai foto di tool ini, lalu ketuk warna hijau dengan pipet — hasilnya bersih.</p><textarea readonly></textarea><button class="btn small secondary" data-a="cp">📋 Salin prompt</button></details>';
+  const st=w.querySelector('.st'),sel=w.querySelector('select'),run=w.querySelector('[data-a=run]'),clr=w.querySelector('[data-a=clr]'),ta=w.querySelector('textarea');ta.value=CHROMA;
+  run.onclick=async()=>{const src=o.getSrc();if(!src){st.textContent='Pilih foto dulu.';return}const k=sel.value,m=I.AI.models[k];
+    if(m.mb>100&&!confirm(`Model ini ±${m.mb} MB. Diunduh sekali, lalu disimpan di browser. Pakai Wi-Fi bila bisa. Lanjut?`))return;
+    run.disabled=true;try{const a=await I.aiMask(src,k,t=>st.textContent=t);o.onMask(a);clr.classList.remove('hidden');st.textContent='Selesai ✓ — hasil bisa dirapikan dengan atur latar/posisi.'}
+    catch(e){console.error(e);st.textContent='Gagal menjalankan AI ('+(e&&e.message||e)+'). Butuh internet saat pertama kali. Pakai pipet manual atau alternatif chat AI.'}finally{run.disabled=false}};
+  clr.onclick=()=>{o.onClear();clr.classList.add('hidden');st.textContent='Kembali ke mode manual (pipet).'};
+  w.querySelector('[data-a=cp]').onclick=async()=>{try{await navigator.clipboard.writeText(CHROMA);}catch(e){ta.select();document.execCommand('copy')}st.textContent='Prompt disalin ✓'};
+  w.reset=()=>{clr.classList.add('hidden');st.textContent=''};return w};
 window.CISIPI=window.CISIPI||{};window.CISIPI.img=I;
 })();

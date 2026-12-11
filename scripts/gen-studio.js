@@ -31,7 +31,7 @@ fs.writeFileSync(path.join(dir,'index.html'),`<!DOCTYPE html>
 </body>
 </html>
 `);
-entries.push(`    {id:'${id}',name:${JSON.stringify(m.name)},icon:'${m.icon}',cat:'${m.cat}',status:'live',ai:${(p.fields||[]).length>=2?"'chat'":'false'},visibility:'public',path:'tools/${id}/index.html',\n     desc:${JSON.stringify(m.desc)},\n     tags:${JSON.stringify(m.tags)}},`);}
+entries.push(`    {id:'${id}',name:${JSON.stringify(m.name)},icon:'${m.icon}',cat:'${m.cat}',status:'live',ai:${p.bgRemove?"'local'":(p.fields||[]).length>=2?"'chat'":'false'},visibility:'public',path:'tools/${id}/index.html',\n     desc:${JSON.stringify(m.desc)},\n     tags:${JSON.stringify(m.tags)}},`);}
 const tp=path.join(root,'shared/tools.js');let t=fs.readFileSync(tp,'utf8');
 t=t.replace(/(\/\* STUDIO:START[^\n]*\*\/)[\s\S]*?(\n\s*\/\* STUDIO:END \*\/)/,(_,a,b)=>a+'\n'+entries.join('\n')+b);
 fs.writeFileSync(tp,t);console.log('Dibuat:',Object.keys(P).join(', '));

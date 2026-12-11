@@ -2,7 +2,7 @@
    Tambah tool baru = tambah satu objek di array "tools". Landing page, filter,
    jumlah tool aktif dan footer dibuat otomatis dari sini.
    status    : "live" | "soon"
-   ai        : false | "chat" | "soon" | true   (chat = Bantu AI via salin-tempel; soon = API AI menyusul; true = AI penuh)
+   ai        : false | "local" | "chat" | "soon" | true   (local = AI jalan di browser, mis. hapus latar; chat = Bantu AI via salin-tempel; soon = API AI menyusul; true = AI penuh)
    visibility: "public" | "private"     (private = tidak tampil di landing)
    featured  : true = kartu besar                                              */
 window.CISIPI_TOOLS={
@@ -12,7 +12,7 @@ window.CISIPI_TOOLS={
     {id:'pinstudio',name:'PinStudio',icon:'📌',cat:'design',status:'live',ai:false,featured:true,visibility:'public',path:'tools/pinstudio/index.html',
      desc:'Pinterest affiliate pin maker dengan 50+ template, 12 tema warna, canvas editor lengkap, background remover, dan integrasi Amazon Associates. Buat pin profesional dalam hitungan menit.',
      tags:['Pinterest','Affiliate','Template','Canvas']},
-    {id:'bg-remover',name:'BG Remover',icon:'✂️',cat:'image',status:'live',ai:false,visibility:'public',path:'tools/bg-remover/index.html',
+    {id:'bg-remover',name:'BG Remover',icon:'✂️',cat:'image',status:'live',ai:'local',visibility:'public',path:'tools/bg-remover/index.html',
      desc:'Pipet warna langsung di gambar (dengan kaca pembesar), kuas manual, hasil transparan atau warna latar.',
      tags:['Transparan','Pipet','Kuas']},
     {id:'image-resizer',name:'Image Resizer',icon:'📐',cat:'image',status:'live',ai:false,visibility:'public',path:'tools/image-resizer/index.html',
@@ -24,26 +24,26 @@ window.CISIPI_TOOLS={
     {id:'hashtag-gen',name:'Hashtag Gen',icon:'#️⃣',cat:'text',status:'live',ai:'chat',visibility:'public',path:'tools/hashtag-gen/index.html',
      desc:'Hashtag dari kata kunci + niche, batas jumlah per platform, salin sekali klik.',
      tags:['Hashtag','Niche']},
-    {id:'pas-foto',name:'Pas Foto Berwarna',icon:'🪪',cat:'image',status:'live',ai:false,visibility:'public',path:'tools/pas-foto/index.html',
+    {id:'pas-foto',name:'Pas Foto Berwarna',icon:'🪪',cat:'image',status:'live',ai:'local',visibility:'public',path:'tools/pas-foto/index.html',
      desc:'Ganti latar foto jadi merah, biru atau putih. Ukuran 2×3, 3×4, 4×6 cm, lembar siap cetak 4R dan A4.',
      tags:['Pas foto','Cetak','CV']},
-    {id:'sticker-wa',name:'Sticker WA',icon:'💬',cat:'image',status:'live',ai:false,visibility:'public',path:'tools/sticker-wa/index.html',
+    {id:'sticker-wa',name:'Sticker WA',icon:'💬',cat:'image',status:'live',ai:'local',visibility:'public',path:'tools/sticker-wa/index.html',
      desc:'Foto jadi stiker WhatsApp 512×512: hapus latar, garis tepi, teks, WebP di bawah 100 KB.',
      tags:['WhatsApp','Stiker','WebP']},
     /* STUDIO:START (otomatis dari scripts/gen-studio.js — jangan edit manual) */
-    {id:'foto-produk',name:"Foto Produk",icon:'🛍️',cat:'image',status:'live',ai:'chat',visibility:'public',path:'tools/foto-produk/index.html',
+    {id:'foto-produk',name:"Foto Produk",icon:'🛍️',cat:'image',status:'live',ai:'local',visibility:'public',path:'tools/foto-produk/index.html',
      desc:"Foto produk rapi 1 klik: hapus latar, latar warna/gradien, bayangan, nama dan harga. Siap upload marketplace.",
      tags:["Marketplace","Shopee","Latar"]},
-    {id:'poster-promo',name:"Poster Promo",icon:'🏷️',cat:'design',status:'live',ai:'chat',visibility:'public',path:'tools/poster-promo/index.html',
+    {id:'poster-promo',name:"Poster Promo",icon:'🏷️',cat:'design',status:'live',ai:'local',visibility:'public',path:'tools/poster-promo/index.html',
      desc:"Poster promo / flash sale: judul besar, harga coret, harga promo, kontak. Untuk Story, feed, dan Pinterest.",
      tags:["Promo","Diskon","Story"]},
-    {id:'foto-profil',name:"Foto Profil Bulat",icon:'🧑',cat:'image',status:'live',ai:false,visibility:'public',path:'tools/foto-profil/index.html',
+    {id:'foto-profil',name:"Foto Profil Bulat",icon:'🧑',cat:'image',status:'live',ai:'local',visibility:'public',path:'tools/foto-profil/index.html',
      desc:"Foto profil bulat untuk WhatsApp, IG, dan marketplace. Hapus latar, ganti warna, tambah cincin.",
      tags:["Profil","WhatsApp","Instagram"]},
-    {id:'foto-cv',name:"Foto Profil CV",icon:'💼',cat:'image',status:'live',ai:'chat',visibility:'public',path:'tools/foto-cv/index.html',
+    {id:'foto-cv',name:"Foto Profil CV",icon:'💼',cat:'image',status:'live',ai:'local',visibility:'public',path:'tools/foto-cv/index.html',
      desc:"Foto profil CV / LinkedIn: ganti latar jadi abu, biru, atau navy profesional. Ukuran siap pakai.",
      tags:["CV","LinkedIn","Profesional"]},
-    {id:'thumbnail',name:"Thumbnail Video",icon:'🎬',cat:'design',status:'live',ai:'chat',visibility:'public',path:'tools/thumbnail/index.html',
+    {id:'thumbnail',name:"Thumbnail Video",icon:'🎬',cat:'design',status:'live',ai:'local',visibility:'public',path:'tools/thumbnail/index.html',
      desc:"Thumbnail YouTube / cover Reels dengan judul besar dan foto tanpa latar. Cepat dan mencolok.",
      tags:["YouTube","Reels","Cover"]},
     {id:'quote-instan',name:"Quote Instan",icon:'💬',cat:'design',status:'live',ai:'chat',visibility:'public',path:'tools/quote-instan/index.html',

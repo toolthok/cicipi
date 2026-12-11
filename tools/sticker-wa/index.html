@@ -30,7 +30,7 @@
   <div id="ed" class="hidden">
     <div class="two-col">
       <div>
-        <div class="card tight" id="pickCard"><div class="step">1 · Ketuk warna latar</div>
+        <div class="card tight" id="pickCard"><div class="step">1 · Hapus latar</div><div id="aiSlot"></div>
           <div class="stage"><div id="pickWrap"><canvas id="pickCv"></canvas></div></div>
           <p class="hint">Di HP: geser untuk membidik, lepas untuk mengambil warna.</p>
           <div class="chips mt" id="samples"></div></div>
@@ -68,6 +68,7 @@
 <script>
 const{UI,$}=window.CISIPI,I=window.CISIPI.img;
 const S={src:null,obj:null,samples:[],oc:'#ffffff',picker:null,raf:0},out=$('out'),ox=out.getContext('2d'),T=512;
+const aiw=I.aiWidget({getSrc:()=>S.src,onMask:a=>{S.ai=a;recut()},onClear:()=>{S.ai=null;recut()}});$('aiSlot').appendChild(aiw);
 const drop=$('drop');drop.onclick=()=>$('file').click();
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files[0])};
@@ -75,7 +76,7 @@ $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
 $('again').onclick=()=>{drop.classList.remove('hidden');$('ed').classList.add('hidden')};
 async function load(f){
   if(!f||!/^image\//.test(f.type)){UI.toast('File bukan gambar','err');return}
-  try{const img=await I.fileToImage(f);S.src=I.toWork(img,1400);S.samples=[];
+  try{const img=await I.fileToImage(f);S.src=I.toWork(img,1400);S.samples=[];S.ai=null;aiw.reset();
     drop.classList.add('hidden');$('ed').classList.remove('hidden');
     const pc=$('pickCv');pc.width=S.src.width;pc.height=S.src.height;pc.getContext('2d').drawImage(S.src,0,0);
     if(!S.picker)S.picker=I.picker(pc,S.src,s=>{if(S.samples.length>=6){UI.toast('Maks 6 titik','warn');return}S.samples.push(s);chips();recut()});
@@ -87,7 +88,7 @@ function chips(){const b=$('samples');b.innerHTML='';
   if(S.picker)S.picker.setSamples(S.samples)}
 function recut(){if(S.raf)return;S.raf=requestAnimationFrame(()=>{S.raf=0;
   const w=S.src.width,h=S.src.height;let a=null;
-  if(!$('trans').checked&&S.samples.length){const d=S.src.getContext('2d').getImageData(0,0,w,h).data;
+  if(S.ai&&!$('trans').checked){a=S.ai}else if(!$('trans').checked&&S.samples.length){const d=S.src.getContext('2d').getImageData(0,0,w,h).data;
     a=I.key(d,w,h,S.samples,{tol:+$('tol').value,mode:$('mode').value,erode:+$('er').value,feather:+$('fe').value})}
   S.obj=(a||$('trans').checked)?I.trim(I.cutCanvas(S.src,a)):I.cutCanvas(S.src,null);render()})}
 /* ---- render stiker ---- */

@@ -73,6 +73,7 @@
       </div>
 
       <div class="controls">
+        <div id="aiSlot"></div>
         <h3>Alat</h3>
         <div class="seg" id="tools">
           <button data-t="pick" class="on">🎯 Pipet</button>
@@ -117,11 +118,21 @@
 </main>
 
 <script src="../../shared/core.js"></script>
+<script src="../../shared/imgtools.js"></script>
 <script>
 const{UI,fmtSize,$}=window.CISIPI;
 
 const S={img:null,w:0,h:0,N:0,fcv:null,fctx:null,orig:null,out:null,auto:null,man:null,rm:null,q:null,
-  samples:[],tool:'pick',brushing:false,lx:-1,ly:-1,undo:[],fill:'transparent',scale:1,raf:0};
+  ai:null,samples:[],tool:'pick',brushing:false,lx:-1,ly:-1,undo:[],fill:'transparent',scale:1,raf:0};
+const aiw=window.CISIPI.img.aiWidget({
+  getSrc:()=>{if(!S.img)return null;const k=Math.min(1,1600/Math.max(S.w,S.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(S.w*k));c.height=Math.max(1,Math.round(S.h*k));c.getContext('2d').drawImage(S.img,0,0,c.width,c.height);return c},
+  onMask:a=>{ // topeng AI (ukuran kecil) -> skala ke resolusi penuh
+    const k=Math.min(1,1600/Math.max(S.w,S.h)),sw=Math.max(1,Math.round(S.w*k)),sh=Math.max(1,Math.round(S.h*k)),m=document.createElement('canvas');m.width=sw;m.height=sh;
+    const mx=m.getContext('2d'),id=mx.createImageData(sw,sh);for(let i=0;i<sw*sh;i++){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=255;id.data[i*4+3]=a[i]}mx.putImageData(id,0,0);
+    const f=document.createElement('canvas');f.width=S.w;f.height=S.h;const fx=f.getContext('2d',{willReadFrequently:true});fx.drawImage(m,0,0,S.w,S.h);
+    const d=fx.getImageData(0,0,S.w,S.h).data,r=new Uint8ClampedArray(S.N);for(let i=0;i<S.N;i++)r[i]=d[i*4+3];S.ai=r;schedule()},
+  onClear:()=>{S.ai=null;schedule()}});
+$('aiSlot').appendChild(aiw);
 const cv=$('imgCanvas'),wrap=$('wrap'),loupe=$('loupe'),lcv=$('loupeCv'),lctx=lcv.getContext('2d');
 lctx.imageSmoothingEnabled=false;
 const hex=(r,g,b)=>'#'+[r,g,b].map(c=>c.toString(16).padStart(2,'0')).join('').toUpperCase();
@@ -152,7 +163,7 @@ function loadFile(file){
     S.auto=new Uint8ClampedArray(S.N).fill(255); // alpha dari color-key
     S.man=new Uint8Array(S.N);                   // 0 none, 1 hapus, 2 pulihkan
     S.rm=new Uint8Array(S.N);S.q=new Int32Array(S.N);
-    S.samples=[];S.undo=[];
+    S.samples=[];S.undo=[];S.ai=null;aiw.reset();
     zone.classList.add('hidden');$('editor').classList.remove('hidden');
     $('imgDims').textContent=w+'×'+h;$('imgSize').textContent=fmtSize(file.size);
     setTool('pick');renderSamples();renderPreview();
@@ -260,6 +271,7 @@ S.brushSize=40;
 function computeAuto(){
   const w=S.w,h=S.h,N=S.N,o=S.orig,rm=S.rm,auto=S.auto;
   rm.fill(0);
+  if(S.ai){auto.set(S.ai);return}
   if(S.samples.length){
     const T=+$('tolerance').value*4.41,T2=T*T,n=S.samples.length;
     const sr=S.samples.map(s=>s.r),sg=S.samples.map(s=>s.g),sb=S.samples.map(s=>s.b);

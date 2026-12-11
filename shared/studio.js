@@ -73,13 +73,15 @@ function mount(id){
   function zoomUI(){const s=slots[active];$('zmBox')&&$('zmBox').classList.toggle('hidden',!(s&&s.src));if(s){$('zm').value=Math.round(s.z*100);$('zv').textContent=Math.round(s.z*100)}}
   $('zm')&&($('zm').oninput=e=>{const s=slots[active];if(s){s.z=e.target.value/100;$('zv').textContent=e.target.value;draw()}});
   /* ---------- hapus latar (slot 0) ---------- */
-  function startBg(){const s=slots[0];$('bgCard').classList.remove('hidden');
+  const aiw=I.aiWidget({getSrc:()=>slots[0]&&slots[0].src,onMask:a=>{slots[0].ai=a;recut()},onClear:()=>{if(slots[0]){slots[0].ai=null;recut()}}});
+  $('bgCard').insertBefore(aiw,$('bgCard').children[1]);
+  function startBg(){const s=slots[0];$('bgCard').classList.remove('hidden');aiw.reset();
     const w=$('pickWrap');w.innerHTML='<canvas id="pickCv"></canvas>';const pc=$('pickCv');pc.width=s.src.width;pc.height=s.src.height;pc.getContext('2d').drawImage(s.src,0,0);
     picker=I.picker(pc,s.src,p=>{if(s.samples.length>=6){UI.toast('Maks 6 titik','warn');return}s.samples.push(p);smp();recut()});smp()}
   function smp(){const s=slots[0],b=$('smp');b.innerHTML='';s.samples.forEach((p,i)=>{const d=document.createElement('span');d.className='sample';const c=I.hex(p.r,p.g,p.b);
     d.innerHTML=`<i style="background:${c}"></i>${i+1} ${c}<button title="Hapus">×</button>`;d.querySelector('button').onclick=()=>{s.samples.splice(i,1);smp();recut()};b.appendChild(d)});picker&&picker.setSamples(s.samples)}
   let rc=0;function recut(){if(rc)return;rc=requestAnimationFrame(()=>{rc=0;const s=slots[0];if(!s)return;
-    if(!s.samples.length){s.img=s.src}else{const w=s.src.width,hh=s.src.height,d=s.src.getContext('2d').getImageData(0,0,w,hh).data,
+    if(s.ai){const c=I.cutCanvas(s.src,s.ai);s.img=P.trim?I.trim(c):c}else if(!s.samples.length){s.img=s.src}else{const w=s.src.width,hh=s.src.height,d=s.src.getContext('2d').getImageData(0,0,w,hh).data,
       c=I.cutCanvas(s.src,I.key(d,w,hh,s.samples,{tol:+$('tl').value,mode:$('md').value,erode:+$('er').value,feather:+$('fe').value}));s.img=P.trim?I.trim(c):c}
     draw()})}
   [['tl','tv'],['er','ev'],['fe','fv']].forEach(([a,b])=>$(a).addEventListener('input',e=>{$(b).textContent=e.target.value;recut()}));$('md').onchange=recut;

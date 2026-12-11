@@ -34,9 +34,9 @@ label.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padd
   <div id="ed" class="hidden">
     <div class="two-col">
       <div>
-        <div class="card tight"><div class="step">1 · Ketuk warna latar lama</div>
+        <div class="card tight"><div class="step">1 · Hapus latar</div><div id="aiSlot"></div>
           <div class="stage"><div id="pickWrap"><canvas id="pickCv"></canvas></div></div>
-          <p class="hint">Ketuk bagian latar. Di HP: geser untuk membidik, lepas untuk mengambil. Bisa ketuk beberapa titik kalau latar tidak rata.</p>
+          <p class="hint">Atau ketuk bagian latar (manual). Di HP: geser untuk membidik, lepas untuk mengambil. Bisa ketuk beberapa titik kalau latar tidak rata.</p>
           <div class="chips mt" id="samples"></div></div>
         <div class="card tight"><div class="step">2 · Atur posisi wajah</div>
           <div class="stage"><div id="fWrap"><canvas id="frame"></canvas><div id="guide"></div></div></div>
@@ -74,6 +74,7 @@ const PAPER={'4r':[1181,1772],a4:[2480,3508]};
 const S={src:null,cut:null,samples:[],size:'3×4 cm',bg:'#d90000',zoom:1,ox:0,oy:0,picker:null,raf:0};
 const fr=$('frame'),fx=fr.getContext('2d');
 
+const aiw=I.aiWidget({getSrc:()=>S.src,onMask:a=>{S.ai=a;recut()},onClear:()=>{S.ai=null;recut()}});$('aiSlot').appendChild(aiw);
 const drop=$('drop');drop.onclick=()=>$('file').click();
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files[0])};
@@ -81,7 +82,7 @@ $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
 $('again').onclick=()=>{drop.classList.remove('hidden');$('ed').classList.add('hidden')};
 async function load(f){
   if(!f||!/^image\//.test(f.type)){UI.toast('File bukan gambar','err');return}
-  try{const img=await I.fileToImage(f);S.src=I.toWork(img,1600);S.samples=[];S.cut=S.src;S.zoom=1;S.ox=S.oy=0;$('zoom').value=100;$('zV').textContent=100;
+  try{const img=await I.fileToImage(f);S.src=I.toWork(img,1600);S.samples=[];S.ai=null;aiw.reset();S.cut=S.src;S.zoom=1;S.ox=S.oy=0;$('zoom').value=100;$('zV').textContent=100;
     drop.classList.add('hidden');$('ed').classList.remove('hidden');
     const pc=$('pickCv');pc.width=S.src.width;pc.height=S.src.height;pc.getContext('2d').drawImage(S.src,0,0);
     if(!S.picker)S.picker=I.picker(pc,S.src,s=>{if(S.samples.length>=6){UI.toast('Maks 6 titik','warn');return}S.samples.push(s);chips();recut()});
@@ -90,7 +91,7 @@ async function load(f){
 }
 /* ---- hapus latar ---- */
 function recut(){if(S.raf)return;S.raf=requestAnimationFrame(()=>{S.raf=0;
-  if(!S.samples.length){S.cut=S.src}else{const w=S.src.width,h=S.src.height,d=S.src.getContext('2d').getImageData(0,0,w,h).data;
+  if(S.ai){S.cut=I.cutCanvas(S.src,S.ai)}else if(!S.samples.length){S.cut=S.src}else{const w=S.src.width,h=S.src.height,d=S.src.getContext('2d').getImageData(0,0,w,h).data;
     S.cut=I.cutCanvas(S.src,I.key(d,w,h,S.samples,{tol:+$('tol').value,mode:$('mode').value,erode:+$('er').value,feather:+$('fe').value}))}
   draw()})}
 function chips(){const b=$('samples');b.innerHTML='';

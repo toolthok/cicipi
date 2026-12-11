@@ -313,7 +313,7 @@ const list=REG.tools.filter(t=>t.visibility!=='private');
 function card(t){
   const live=t.status==='live',tag=live?'a':'div',href=live?` href="${E(t.path)}"`:'';
   const badge=`<span class="tool-badge ${live?'live':'soon'}">${live?'● Live':'Soon'}</span>`;
-  const ai=t.ai?`<span class="tool-badge" style="right:84px;left:auto;background:var(--card2);color:var(--purple);border:1px solid var(--border)">${t.ai===true?'AI':t.ai==='chat'?'✨ Bantu AI':'AI soon'}</span>`:'';
+  const ai=t.ai?`<span class="tool-badge" style="right:84px;left:auto;background:var(--card2);color:var(--purple);border:1px solid var(--border)">${t.ai===true?'AI':t.ai==='local'?'🤖 AI hapus latar':t.ai==='chat'?'✨ Bantu AI':'AI soon'}</span>`:'';
   return `<${tag}${href} class="tool-card${t.featured?' featured':''}${live?'':' coming'}" data-cat="${E(t.cat)}">${badge}${ai}
     <div class="tool-icon">${t.icon}</div><div class="tool-name">${E(t.name)}</div><div class="tool-desc">${E(t.desc)}</div>
     <div class="tool-tags">${(t.tags||[]).map(x=>`<span class="tool-tag">${E(x)}</span>`).join('')}</div>
