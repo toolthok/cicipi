@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pas Foto Berwarna — CISIPi</title>
+<meta name="description" content="Buat pas foto latar merah, biru atau putih dari foto biasa. Ukuran 2x3, 3x4, 4x6 cm, lembar siap cetak 4R dan A4. Gratis, diproses di browser.">
+<meta property="og:title" content="Pas Foto Berwarna — CISIPi">
+<meta property="og:description" content="Ganti latar foto jadi merah, biru atau putih, atur posisi wajah, unduh lembar siap cetak.">
+<meta property="og:image" content="../../assets/logo.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.step{font:700 12px var(--font-head);color:var(--brand2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.stage{display:flex;justify-content:center;background:var(--bg);border-radius:10px;padding:8px}
+#fWrap{position:relative;line-height:0;display:inline-block;max-width:100%}
+#frame{max-width:100%;max-height:60vh;width:auto;height:auto;touch-action:none;cursor:grab;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.5)}
+#guide{position:absolute;left:27%;top:10%;width:46%;height:56%;border:2px dashed rgba(255,255,255,.85);border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+#pickCv{max-height:48vh;width:auto}
+.sample{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:4px 6px 4px 4px;font:700 12px ui-monospace,Menlo,monospace}
+.sample i{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:inline-block}
+.sample button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px}
+.sw{width:34px;height:34px;border-radius:8px;border:2px solid var(--border);cursor:pointer;padding:0}
+.sw.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+label.cust{margin:0;width:34px;height:34px;border-radius:8px;border:2px dashed var(--border);display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden}
+label.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">🪪 Pas Foto Berwarna</div><div style="width:80px"></div></div>
+<main class="tool-main">
+  <div id="drop" class="dropzone"><div class="ic">🪪</div><b>Pilih foto wajah (setengah badan)</b><p>Latar polos paling bagus hasilnya. Tidak diunggah ke server — diproses di HP/PC kamu.</p><input type="file" id="file" accept="image/*"></div>
+  <div id="ed" class="hidden">
+    <div class="two-col">
+      <div>
+        <div class="card tight"><div class="step">1 · Ketuk warna latar lama</div>
+          <div class="stage"><div id="pickWrap"><canvas id="pickCv"></canvas></div></div>
+          <p class="hint">Ketuk bagian latar. Di HP: geser untuk membidik, lepas untuk mengambil. Bisa ketuk beberapa titik kalau latar tidak rata.</p>
+          <div class="chips mt" id="samples"></div></div>
+        <div class="card tight"><div class="step">2 · Atur posisi wajah</div>
+          <div class="stage"><div id="fWrap"><canvas id="frame"></canvas><div id="guide"></div></div></div>
+          <p class="hint">Geser foto untuk memindah, cubit (atau slider) untuk zoom.</p></div>
+      </div>
+      <div class="card">
+        <div class="step">Ukuran</div><div class="chips" id="sizes"></div>
+        <div class="step mt">Warna latar baru</div><div class="chips" id="colors"></div>
+        <div class="step mt">Hapus latar</div>
+        <label>Toleransi: <span id="tolV">20</span></label><input type="range" id="tol" min="1" max="100" value="20">
+        <label>Mode</label><select id="mode"><option value="edge">Dari tepi foto</option><option value="connected">Area menyambung dari titik</option><option value="all">Semua yang cocok</option></select>
+        <label>Kikis tepi: <span id="erV">1</span>px</label><input type="range" id="er" min="0" max="6" value="1">
+        <label>Halus tepi: <span id="feV">1</span>px</label><input type="range" id="fe" min="0" max="5" value="1">
+        <div class="step mt">Posisi</div>
+        <label>Zoom: <span id="zV">100</span>%</label><input type="range" id="zoom" min="40" max="300" value="100">
+        <label><input type="checkbox" id="gd" checked> Tampilkan pemandu wajah</label>
+        <hr class="divider">
+        <button class="btn block" id="dl1">⬇️ Unduh 1 foto (JPG)</button>
+        <label>Lembar cetak</label>
+        <div class="row"><select id="paper" style="flex:1"><option value="4r">4R (10×15 cm)</option><option value="a4">A4</option></select><button class="btn secondary" id="dl2">⬇️ Lembar</button></div>
+        <p class="hint" id="sheetInfo"></p>
+        <p class="hint">Cetak 100% (tanpa “fit to page”) agar ukuran tepat 300 dpi.</p>
+        <button class="btn ghost block mt" id="again">🖼️ Ganti foto</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../../shared/core.js"></script>
+<script src="../../shared/imgtools.js"></script>
+<script>
+const{UI,$}=window.CISIPI,I=window.CISIPI.img;
+const SIZES={'2×3 cm':[236,354],'3×4 cm':[354,472],'4×6 cm':[472,709],'3,5×4,5 cm':[413,531]};
+const COLORS=[['Merah','#d90000'],['Biru','#0a3ccf'],['Putih','#ffffff'],['Abu','#e6e6e6']];
+const PAPER={'4r':[1181,1772],a4:[2480,3508]};
+const S={src:null,cut:null,samples:[],size:'3×4 cm',bg:'#d90000',zoom:1,ox:0,oy:0,picker:null,raf:0};
+const fr=$('frame'),fx=fr.getContext('2d');
+
+const drop=$('drop');drop.onclick=()=>$('file').click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files[0])};
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('again').onclick=()=>{drop.classList.remove('hidden');$('ed').classList.add('hidden')};
+async function load(f){
+  if(!f||!/^image\//.test(f.type)){UI.toast('File bukan gambar','err');return}
+  try{const img=await I.fileToImage(f);S.src=I.toWork(img,1600);S.samples=[];S.cut=S.src;S.zoom=1;S.ox=S.oy=0;$('zoom').value=100;$('zV').textContent=100;
+    drop.classList.add('hidden');$('ed').classList.remove('hidden');
+    const pc=$('pickCv');pc.width=S.src.width;pc.height=S.src.height;pc.getContext('2d').drawImage(S.src,0,0);
+    if(!S.picker)S.picker=I.picker(pc,S.src,s=>{if(S.samples.length>=6){UI.toast('Maks 6 titik','warn');return}S.samples.push(s);chips();recut()});
+    else S.picker.setSamples([]);
+    chips();draw();UI.toast('Ketuk warna latar pada foto','ok')}catch(e){UI.toast('Gagal memuat gambar','err')}
+}
+/* ---- hapus latar ---- */
+function recut(){if(S.raf)return;S.raf=requestAnimationFrame(()=>{S.raf=0;
+  if(!S.samples.length){S.cut=S.src}else{const w=S.src.width,h=S.src.height,d=S.src.getContext('2d').getImageData(0,0,w,h).data;
+    S.cut=I.cutCanvas(S.src,I.key(d,w,h,S.samples,{tol:+$('tol').value,mode:$('mode').value,erode:+$('er').value,feather:+$('fe').value}))}
+  draw()})}
+function chips(){const b=$('samples');b.innerHTML='';
+  S.samples.forEach((s,i)=>{const d=document.createElement('span');d.className='sample';const c=I.hex(s.r,s.g,s.b);
+    d.innerHTML=`<i style="background:${c}"></i>${i+1} ${c}<button title="Hapus">×</button>`;d.querySelector('button').onclick=()=>{S.samples.splice(i,1);chips();recut()};b.appendChild(d)});
+  if(S.picker)S.picker.setSamples(S.samples)}
+/* ---- bingkai ---- */
+function draw(){
+  const[W,H]=SIZES[S.size];if(fr.width!==W||fr.height!==H){fr.width=W;fr.height=H}
+  fx.fillStyle=S.bg;fx.fillRect(0,0,W,H);if(!S.cut)return;
+  const s=Math.max(W/S.cut.width,H/S.cut.height)*S.zoom,dw=S.cut.width*s,dh=S.cut.height*s;
+  fx.drawImage(S.cut,W/2+S.ox-dw/2,H/2+S.oy-dh/2,dw,dh);
+  $('guide').style.display=$('gd').checked?'block':'none';sheetInfo();
+}
+function setZoom(z){S.zoom=Math.max(.4,Math.min(3,z));$('zoom').value=Math.round(S.zoom*100);$('zV').textContent=Math.round(S.zoom*100)}
+const P=new Map();let d0=0,z0=1;
+fr.onpointerdown=e=>{fr.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=S.zoom}fr.style.cursor='grabbing'};
+fr.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const k=fr.width/fr.getBoundingClientRect().width;
+  if(P.size===1){S.ox+=(e.clientX-p.x)*k;S.oy+=(e.clientY-p.y)*k}p.x=e.clientX;p.y=e.clientY;
+  if(P.size===2){const[a,b]=[...P.values()];setZoom(z0*Math.hypot(a.x-b.x,a.y-b.y)/d0)}draw()};
+const up=e=>{P.delete(e.pointerId);fr.style.cursor='grab'};fr.onpointerup=up;fr.onpointercancel=up;
+fr.addEventListener('wheel',e=>{e.preventDefault();setZoom(S.zoom*Math.exp(-e.deltaY/600));draw()},{passive:false});
+/* ---- kontrol ---- */
+const seg=(id,items,get,set,label)=>{const b=$(id);b.innerHTML='';items.forEach(v=>{const c=document.createElement('span');c.className='chip'+(get()===v?' on':'');c.textContent=label(v);c.onclick=()=>{set(v);seg(id,items,get,set,label);draw()};b.appendChild(c)})};
+seg('sizes',Object.keys(SIZES),()=>S.size,v=>{S.size=v;S.ox=S.oy=0},v=>v);
+function colors(){const b=$('colors');b.innerHTML='';COLORS.forEach(([n,c])=>{const x=document.createElement('button');x.className='sw'+(S.bg===c?' on':'');x.style.background=c;x.title=n;x.onclick=()=>{S.bg=c;colors();draw()};b.appendChild(x)});
+  const l=document.createElement('label');l.className='cust';l.title='Warna kustom';l.innerHTML='🎨<input type="color" value="#ffffff">';l.querySelector('input').oninput=e=>{S.bg=e.target.value;draw()};b.appendChild(l)}
+colors();
+[['tol','tolV'],['er','erV'],['fe','feV']].forEach(([a,b])=>$(a).addEventListener('input',e=>{$(b).textContent=e.target.value;recut()}));
+$('mode').onchange=recut;$('zoom').oninput=e=>{setZoom(e.target.value/100);draw()};$('gd').onchange=draw;$('paper').onchange=sheetInfo;
+/* ---- unduh ---- */
+const name=()=>`pas-foto-${S.size.replace(/[^0-9]+/g,'x').replace(/^x|x$/g,'')}`;
+const blob=(c,q=.95)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+$('dl1').onclick=async()=>{I.save(await blob(fr),name()+'.jpg');UI.toast('Foto diunduh ✓','ok')};
+function grid(){const[W,H]=SIZES[S.size],[SW,SH]=PAPER[$('paper').value],m=59,g=14;
+  return{W,H,SW,SH,m,g,cols:Math.max(1,Math.floor((SW-2*m+g)/(W+g))),rows:Math.max(1,Math.floor((SH-2*m+g)/(H+g)))}}
+function sheetInfo(){const g=grid();$('sheetInfo').textContent=`${g.cols*g.rows} foto per lembar (${g.cols}×${g.rows})`}
+$('dl2').onclick=async()=>{const g=grid(),c=document.createElement('canvas');c.width=g.SW;c.height=g.SH;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,g.SW,g.SH);const gw=g.cols*g.W+(g.cols-1)*g.g,gh=g.rows*g.H+(g.rows-1)*g.g,sx=(g.SW-gw)/2|0,sy=(g.SH-gh)/2|0;
+  for(let r=0;r<g.rows;r++)for(let q=0;q<g.cols;q++){const px=sx+q*(g.W+g.g),py=sy+r*(g.H+g.g);x.drawImage(fr,px,py);x.strokeStyle='#bbb';x.lineWidth=1;x.strokeRect(px-.5,py-.5,g.W+1,g.H+1)}
+  I.save(await blob(c),name()+'-lembar-'+$('paper').value+'.jpg');UI.toast('Lembar diunduh ✓','ok')};
+sheetInfo();
+</script>
+</body>
+</html>

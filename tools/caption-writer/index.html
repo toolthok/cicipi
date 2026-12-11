@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Caption Writer — CISIPi</title>
+<meta name="description" content="Pembuat caption untuk Instagram, TikTok, Pinterest dan lainnya. Template instan dan prompt siap tempel ke AI.">
+<meta property="og:title" content="Caption Writer — CISIPi">
+<meta property="og:description" content="Pembuat caption untuk Instagram, TikTok, Pinterest dan lainnya. Template instan dan prompt siap tempel ke AI.">
+<meta property="og:image" content="../../assets/logo.png">
 <link rel="icon" type="image/png" href="../../assets/logo.png">
 <link rel="stylesheet" href="../../shared/design-system.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -25,7 +29,10 @@
     </div>
     <div>
       <div class="card"><h2>Caption instan</h2><p class="hint" style="margin:-6px 0 10px">Dibuat dari template di browser — edit sesuai gaya kamu.</p><div id="caps"></div><button class="btn block mt" id="regen">🎲 Buat ulang</button></div>
-      <div class="card"><h2>Prompt untuk AI</h2><p class="hint" style="margin:-6px 0 10px">Salin, tempel ke ChatGPT / Claude / Gemini untuk hasil yang lebih kaya.</p><div class="outbox" id="prompt"></div><button class="btn secondary block mt" id="cp">📋 Salin prompt</button></div>
+      <div class="card"><h2>Prompt untuk AI</h2><p class="hint" style="margin:-6px 0 10px">Salin, tempel ke ChatGPT / Claude / Gemini untuk hasil yang lebih kaya.</p><div class="outbox" id="prompt"></div><button class="btn secondary block mt" id="cp">📋 Salin prompt</button>
+        <div class="chips mt"><a class="chip" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="chip" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="chip" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a></div>
+        <label>Jawaban AI (tempel di sini)</label><textarea id="ans" style="min-height:90px" placeholder="Tempel caption dari AI. Variasi dipisah baris ---"></textarea>
+        <button class="btn block mt" id="useAns">✨ Tampilkan sebagai caption</button><div id="aiCaps" class="mt"></div></div>
     </div>
   </div>
 </main>
@@ -67,12 +74,17 @@ function caps(){
 }
 function prompt(){
   const t=$('topic').value.trim()||'[isi topik/produk]',kw=$('kw').value.trim(),lang=$('lang').value==='id'?'Bahasa Indonesia':'English';
-  const p=`Kamu adalah copywriter media sosial berpengalaman. Buatkan 3 variasi ${PLAT[plat]} dalam ${lang}.\n\nTopik/produk: ${t}\n`+(kw?`Kata kunci wajib masuk: ${kw}\n`:'')+`Tone: ${tone}\nPanjang: ${$('len').value}\nEmoji: ${$('emo').checked?'ya, secukupnya':'jangan pakai emoji'}\nCall to action: ${$('cta').value.trim()||'pilih yang paling cocok'}\n\nAturan:\n- Kalimat pertama harus hook yang bikin berhenti scroll.\n- Jangan mengarang klaim, harga, atau fakta yang tidak ada di brief.\n- Setiap variasi punya sudut pandang berbeda.\n- Akhiri dengan CTA yang jelas.`;
+  const p=`Kamu adalah copywriter media sosial berpengalaman. Buatkan 3 variasi ${PLAT[plat]} dalam ${lang}.\n\nTopik/produk: ${t}\n`+(kw?`Kata kunci wajib masuk: ${kw}\n`:'')+`Tone: ${tone}\nPanjang: ${$('len').value}\nEmoji: ${$('emo').checked?'ya, secukupnya':'jangan pakai emoji'}\nCall to action: ${$('cta').value.trim()||'pilih yang paling cocok'}\n\nAturan:\n- Kalimat pertama harus hook yang bikin berhenti scroll.\n- Jangan mengarang klaim, harga, atau fakta yang tidak ada di brief.\n- Setiap variasi punya sudut pandang berbeda.\n- Akhiri dengan CTA yang jelas.\n- Pisahkan tiap variasi dengan satu baris berisi ---\n- Tanpa penjelasan tambahan, langsung captionnya.`;
   $('prompt').textContent=p;return p;
 }
 const cp=async s=>{try{await navigator.clipboard.writeText(s);UI.toast('Disalin ✓','ok')}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();UI.toast('Disalin ✓','ok')}};
 const go=()=>{caps();prompt()};
 ['topic','kw','lang','len','cta','emo'].forEach(i=>$(i).addEventListener('input',go));
+$('useAns').onclick=()=>{const parts=$('ans').value.split(/^\s*-{3,}\s*$/m).map(x=>x.trim()).filter(Boolean).slice(0,6),box=$('aiCaps');box.innerHTML='';
+  if(!parts.length){UI.toast('Tempel jawaban AI dulu','warn');return}
+  parts.forEach(t=>{const d=document.createElement('div');d.className='mb';d.innerHTML='<textarea style="min-height:110px"></textarea><div class="row between mt"><span class="small muted"></span><button class="btn small secondary">📋 Salin</button></div>';
+    const ta=d.querySelector('textarea'),n=d.querySelector('span');ta.value=t;const upd=()=>n.textContent=ta.value.length+' karakter';ta.oninput=upd;upd();d.querySelector('button').onclick=()=>cp(ta.value);box.appendChild(d)});
+  UI.toast(parts.length+' caption ditampilkan — edit bila perlu','ok')};
 $('regen').onclick=caps;$('cp').onclick=()=>cp(prompt());
 draw();go();
 </script>

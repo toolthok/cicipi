@@ -184,7 +184,7 @@ footer{background:var(--bg2);border-top:1px solid var(--border);padding:48px 20p
     </div>
     <div class="hero-stats">
       <div class="hero-stat">
-        <div class="num">6</div>
+        <div class="num" id="liveCount">—</div>
         <div class="lbl">Tool aktif</div>
       </div>
       <div class="hero-stat">
@@ -239,141 +239,9 @@ footer{background:var(--bg2);border-top:1px solid var(--border);padding:48px 20p
       <p>Klik card untuk membuka tool. Tool baru akan ditambahkan secara berkala.</p>
     </div>
 
-    <div class="filter-bar">
-      <button class="on" onclick="filterTools('all',this)">Semua</button>
-      <button onclick="filterTools('design',this)">🎨 Design</button>
-      <button onclick="filterTools('text',this)">✍️ AI Text</button>
-      <button onclick="filterTools('image',this)">🖼️ Image</button>
-      <button onclick="filterTools('planning',this)">📅 Planning</button>
-    </div>
+    <div class="filter-bar" id="filterBar"></div>
 
-    <div class="tool-grid" id="toolGrid">
-
-      <!-- PinStudio — Featured -->
-      <a href="tools/pinstudio/index.html" class="tool-card featured" data-cat="design">
-        <span class="tool-badge live">● Live</span>
-        <div class="tool-icon">📌</div>
-        <div class="tool-name">PinStudio</div>
-        <div class="tool-desc">
-          Pinterest affiliate pin maker dengan 50+ template, 12 tema warna,
-          canvas editor lengkap, background remover, dan integrasi Amazon Associates.
-          Buat pin profesional dalam hitungan menit.
-        </div>
-        <div class="tool-tags">
-          <span class="tool-tag">Pinterest</span>
-          <span class="tool-tag">Affiliate</span>
-          <span class="tool-tag">Template</span>
-          <span class="tool-tag">Canvas</span>
-        </div>
-        <div class="tool-arrow">Buka tool →</div>
-      </a>
-
-      <!-- Caption Writer -->
-      <a href="tools/caption-writer/index.html" class="tool-card" data-cat="text">
-        <span class="tool-badge live">● Live</span>
-        <div class="tool-icon">✍️</div>
-        <div class="tool-name">Caption Writer</div>
-        <div class="tool-desc">Generator caption untuk Instagram, TikTok, Facebook. Template instan + prompt siap tempel ke AI, dengan pilihan tone.</div>
-        <div class="tool-tags">
-          <span class="tool-tag">Instagram</span>
-          <span class="tool-tag">TikTok</span>
-        </div>
-        <div class="tool-arrow">Buka tool →</div>
-      </a>
-
-      <!-- Hashtag Generator -->
-      <a href="tools/hashtag-gen/index.html" class="tool-card" data-cat="text">
-        <span class="tool-badge live">● Live</span>
-        <div class="tool-icon">#️⃣</div>
-        <div class="tool-name">Hashtag Gen</div>
-        <div class="tool-desc">Hashtag dari kata kunci + niche, batas jumlah per platform, salin sekali klik.</div>
-        <div class="tool-tags">
-          <span class="tool-tag">Hashtag</span>
-          <span class="tool-tag">SEO</span>
-        </div>
-        <div class="tool-arrow">Buka tool →</div>
-      </a>
-
-      <!-- Image Resizer -->
-      <a href="tools/image-resizer/index.html" class="tool-card" data-cat="image">
-        <span class="tool-badge live">● Live</span>
-        <div class="tool-icon">📐</div>
-        <div class="tool-name">Image Resizer</div>
-        <div class="tool-desc">Resize 1 foto ke semua ukuran platform: Pinterest, IG, TikTok, YouTube. Download ZIP.</div>
-        <div class="tool-tags">
-          <span class="tool-tag">Resize</span>
-          <span class="tool-tag">Multi-format</span>
-        </div>
-        <div class="tool-arrow">Buka tool →</div>
-      </a>
-
-      <!-- Background Remover -->
-      <a href="tools/bg-remover/index.html" class="tool-card" data-cat="image">
-        <span class="tool-badge live">● Live</span>
-        <div class="tool-icon">✂️</div>
-        <div class="tool-name">BG Remover</div>
-        <div class="tool-desc">Pipet warna langsung di gambar (dengan kaca pembesar), kuas manual, hasil transparan atau warna latar.</div>
-        <div class="tool-tags">
-          <span class="tool-tag">Transparan</span>
-          <span class="tool-tag">Color key</span>
-          <span class="tool-tag">Brush</span>
-        </div>
-        <div class="tool-arrow">Buka tool →</div>
-      </a>
-
-      <!-- Content Calendar -->
-      <div class="tool-card coming" data-cat="planning">
-        <span class="tool-badge soon">Soon</span>
-        <div class="tool-icon">📅</div>
-        <div class="tool-name">Content Calendar</div>
-        <div class="tool-desc">Kalender visual untuk jadwal konten. Drag-to-reschedule, lihat beban harian.</div>
-        <div class="tool-tags">
-          <span class="tool-tag">Schedule</span>
-          <span class="tool-tag">Kalender</span>
-        </div>
-        <div class="tool-arrow" style="color:var(--muted2)">Coming soon →</div>
-      </div>
-
-      <!-- Trend Finder -->
-      <div class="tool-card coming" data-cat="planning">
-        <span class="tool-badge soon">Soon</span>
-        <div class="tool-icon">📈</div>
-        <div class="tool-name">Trend Finder</div>
-        <div class="tool-desc">Riset keyword trending di Pinterest, TikTok, Google. Temukan ide konten viral.</div>
-        <div class="tool-tags">
-          <span class="tool-tag">Trending</span>
-          <span class="tool-tag">Research</span>
-        </div>
-        <div class="tool-arrow" style="color:var(--muted2)">Coming soon →</div>
-      </div>
-
-      <!-- QR Code Generator -->
-      <div class="tool-card coming" data-cat="design">
-        <span class="tool-badge soon">Soon</span>
-        <div class="tool-icon">▦</div>
-        <div class="tool-name">QR Generator</div>
-        <div class="tool-desc">Buat QR code dengan logo, warna custom, dan style. Download PNG/SVG.</div>
-        <div class="tool-tags">
-          <span class="tool-tag">QR</span>
-          <span class="tool-tag">Logo</span>
-        </div>
-        <div class="tool-arrow" style="color:var(--muted2)">Coming soon →</div>
-      </div>
-
-      <!-- Color Palette -->
-      <a href="tools/palette-gen/index.html" class="tool-card" data-cat="design">
-        <span class="tool-badge live">● Live</span>
-        <div class="tool-icon">🌈</div>
-        <div class="tool-name">Palette Gen</div>
-        <div class="tool-desc">Ambil palet dari foto atau buat harmoni warna. Export CSS, HEX, RGB, JSON.</div>
-        <div class="tool-tags">
-          <span class="tool-tag">Color</span>
-          <span class="tool-tag">Palette</span>
-        </div>
-        <div class="tool-arrow">Buka tool →</div>
-      </a>
-
-    </div>
+    <div class="tool-grid" id="toolGrid"></div>
   </div>
 </section>
 
@@ -410,12 +278,7 @@ footer{background:var(--bg2);border-top:1px solid var(--border);padding:48px 20p
       </div>
       <div class="footer-col">
         <h4>Tools</h4>
-        <a href="tools/pinstudio/index.html">PinStudio</a>
-        <a href="tools/bg-remover/index.html">BG Remover</a>
-        <a href="tools/image-resizer/index.html">Image Resizer</a>
-        <a href="tools/caption-writer/index.html">Caption Writer</a>
-        <a href="tools/hashtag-gen/index.html">Hashtag Gen</a>
-        <a href="tools/palette-gen/index.html">Palette Gen</a>
+        <span id="footTools"></span>
       </div>
       <div class="footer-col">
         <h4>Platform</h4>
@@ -443,19 +306,29 @@ footer{background:var(--bg2);border-top:1px solid var(--border);padding:48px 20p
   </div>
 </footer>
 
+<script src="shared/tools.js"></script>
 <script>
-function filterTools(cat,btn){
-  document.querySelectorAll('.filter-bar button').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  document.querySelectorAll('.tool-card').forEach(c=>{
-    if(cat==='all'||c.dataset.cat===cat){c.style.display='';}
-    else{c.style.display='none';}
-  });
+const REG=window.CISIPI_TOOLS,E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const list=REG.tools.filter(t=>t.visibility!=='private');
+function card(t){
+  const live=t.status==='live',tag=live?'a':'div',href=live?` href="${E(t.path)}"`:'';
+  const badge=`<span class="tool-badge ${live?'live':'soon'}">${live?'● Live':'Soon'}</span>`;
+  const ai=t.ai?`<span class="tool-badge" style="right:84px;left:auto;background:var(--card2);color:var(--purple);border:1px solid var(--border)">${t.ai===true?'AI':t.ai==='chat'?'✨ Bantu AI':'AI soon'}</span>`:'';
+  return `<${tag}${href} class="tool-card${t.featured?' featured':''}${live?'':' coming'}" data-cat="${E(t.cat)}">${badge}${ai}
+    <div class="tool-icon">${t.icon}</div><div class="tool-name">${E(t.name)}</div><div class="tool-desc">${E(t.desc)}</div>
+    <div class="tool-tags">${(t.tags||[]).map(x=>`<span class="tool-tag">${E(x)}</span>`).join('')}</div>
+    <div class="tool-arrow"${live?'':' style="color:var(--muted2)"'}>${live?'Buka tool →':'Coming soon →'}</div></${tag}>`;
 }
-// Close mobile menu on link click
-document.querySelectorAll('nav a').forEach(a=>{
-  a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open'));
-});
+document.getElementById('toolGrid').innerHTML=list.map(card).join('');
+document.getElementById('filterBar').innerHTML='<button class="on" onclick="filterTools(\'all\',this)">Semua</button>'+
+  Object.entries(REG.categories).filter(([k])=>list.some(t=>t.cat===k)).map(([k,v])=>`<button onclick="filterTools('${k}',this)">${E(v)}</button>`).join('');
+document.getElementById('liveCount').textContent=list.filter(t=>t.status==='live').length;
+document.getElementById('footTools').innerHTML=list.filter(t=>t.status==='live').map(t=>`<a href="${E(t.path)}">${E(t.name)}</a>`).join('');
+function filterTools(cat,btn){
+  document.querySelectorAll('.filter-bar button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  document.querySelectorAll('.tool-card').forEach(c=>{c.style.display=(cat==='all'||c.dataset.cat===cat)?'':'none';});
+}
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));
 </script>
 </body>
 </html>

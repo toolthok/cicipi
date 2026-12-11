@@ -12,9 +12,29 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 | ✍️ Caption Writer | ✅ Live | [Buka](tools/caption-writer/index.html) |
 | #️⃣ Hashtag Generator | ✅ Live | [Buka](tools/hashtag-gen/index.html) |
 | 🌈 Palette Generator | ✅ Live | [Buka](tools/palette-gen/index.html) |
-| 📅 Content Calendar | 🕐 Coming soon | — |
+| 🪪 Pas Foto Berwarna | ✅ Live | [Buka](tools/pas-foto/index.html) |
+| 💬 Sticker WA | ✅ Live | [Buka](tools/sticker-wa/index.html) |
+| 🛍️ Foto Produk | ✅ Live | [Buka](tools/foto-produk/index.html) |
+| 🏷️ Poster Promo | ✅ Live | [Buka](tools/poster-promo/index.html) |
+| 🧑 Foto Profil Bulat | ✅ Live | [Buka](tools/foto-profil/index.html) |
+| 💼 Foto Profil CV | ✅ Live | [Buka](tools/foto-cv/index.html) |
+| 🎬 Thumbnail Video | ✅ Live | [Buka](tools/thumbnail/index.html) |
+| 💬 Quote Instan | ✅ Live | [Buka](tools/quote-instan/index.html) |
+| 📇 Kartu Nama | ✅ Live | [Buka](tools/kartu-nama/index.html) |
+| 💌 Undangan Sederhana | ✅ Live | [Buka](tools/undangan/index.html) |
+| 🖼️ Kolase Foto | ✅ Live | [Buka](tools/kolase/index.html) |
+| ↔️ Before After | ✅ Live | [Buka](tools/before-after/index.html) |
+| 🎉 Kartu Ucapan | ✅ Live | [Buka](tools/kartu-ucapan/index.html) |
+| 🇮🇩 Twibbon Maker | ✅ Live | [Buka](tools/twibbon/index.html) |
+| © Watermark Foto | ✅ Live | [Buka](tools/watermark/index.html) |
+| 📅 Content Calendar | ✅ Live | [Buka](tools/content-calendar/index.html) |
 | 📈 Trend Finder | 🕐 Coming soon | — |
 | ▦ QR Generator | 🕐 Coming soon | — |
+
+## Menambah tool baru (mesin Studio)
+Tool berbasis kanvas dibuat dari **preset** di `shared/studio-presets.js` (ukuran, tema, isian, fungsi `draw`).
+Setelah menambah/mengubah preset, jalankan `node scripts/gen-studio.js` — halaman `tools/<id>/index.html`
+dan daftar di `shared/tools.js` dibuat otomatis. Tool khusus (BG Remover, Pas Foto, Sticker WA, dll) tetap ditulis manual.
 
 ## Struktur
 
@@ -22,7 +42,7 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 cicipi/
 ├── index.html              ← Landing page (hero + tool cards)
 ├── assets/logo.png
-├── shared/                 ← core.js + design-system.css (dipakai semua tool)
+├── shared/                 ← core.js, design-system.css, tools.js (daftar tool), imgtools.js (pipet + hapus latar), studio.js + studio-presets.js (mesin kanvas)
 └── tools/
     ├── pinstudio/
     ├── bg-remover/

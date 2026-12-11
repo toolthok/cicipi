@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Content Calendar — CISIPi</title>
+<meta name="description" content="Kalender konten bulanan untuk jadwal posting: platform, status, catatan. Data tersimpan di perangkat.">
+<meta property="og:title" content="Content Calendar — CISIPi">
+<meta property="og:description" content="Kalender konten bulanan untuk jadwal posting: platform, status, catatan. Data tersimpan di perangkat.">
+<meta property="og:image" content="../../assets/logo.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.nav h2{font:700 18px var(--font-head);text-align:center;flex:1}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{font:700 11px var(--font-body);color:var(--muted2);text-align:center;padding:4px 0;text-transform:uppercase}
+.day{min-height:64px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:4px;cursor:pointer;overflow:hidden;transition:.15s;position:relative}
+.day:hover{border-color:var(--brand)}
+.day.out{opacity:.35}.day.today{border-color:var(--purple)}.day.sel{border-color:var(--brand);background:var(--brand-soft)}
+.day .n{font:700 12px var(--font-body);color:var(--muted)}
+.day.today .n{color:var(--purple)}
+.day .it{display:block;font:600 10px var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:1px 4px;margin-top:2px;color:#fff}
+.day .more{font:700 10px var(--font-body);color:var(--muted)}
+.day .load{position:absolute;top:4px;right:4px;font:800 9px var(--font-body);background:var(--card2);color:var(--muted);border-radius:99px;padding:0 5px}
+@media(max-width:560px){.day{min-height:52px}.day .it{display:none}.day .dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:3px}.day .dots i{width:6px;height:6px;border-radius:50%}}
+@media(min-width:561px){.day .dots{display:none}}
+.post{display:flex;gap:8px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+.post .bar{width:4px;align-self:stretch;border-radius:4px;flex:none}
+.post b{font-size:14px}.post .m{font-size:12px;color:var(--muted)}
+.st{display:inline-block;font:700 10px var(--font-body);border-radius:99px;padding:1px 8px;background:var(--card2);border:1px solid var(--border);margin-left:4px}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">📅 Content Calendar</div><div style="width:80px"></div></div>
+<main class="tool-main">
+  <div class="two-col">
+    <div>
+      <div class="nav"><button class="btn secondary small" id="prev">‹</button><h2 id="ttl"></h2><button class="btn secondary small" id="next">›</button><button class="btn ghost small" id="today">Hari ini</button></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="card">
+      <h2 id="dayTtl">—</h2>
+      <div id="posts"></div>
+      <hr class="divider">
+      <h2 id="formTtl" style="font-size:15px">Tambah konten</h2>
+      <label>Judul / ide</label><input id="f_title" placeholder="Contoh: Pin tas rotan — batch 3">
+      <div class="grid2"><div><label>Platform</label><select id="f_plat"></select></div><div><label>Status</label><select id="f_st"></select></div></div>
+      <div class="grid2"><div><label>Jam</label><input type="time" id="f_time"></div><div><label>Tanggal</label><input type="date" id="f_date"></div></div>
+      <label>Catatan</label><textarea id="f_note" style="min-height:56px" placeholder="Link, caption, produk…"></textarea>
+      <div class="row mt"><button class="btn" id="save">💾 Simpan</button><button class="btn ghost" id="cancel">Batal edit</button></div>
+      <hr class="divider">
+      <div class="row"><button class="btn secondary small" id="exp">⬇️ Export JSON</button><button class="btn secondary small" id="imp">⬆️ Import</button><input type="file" id="impFile" accept=".json"></div>
+      <p class="hint">Data tersimpan di perangkat ini saja. Export berkala sebagai cadangan.</p>
+    </div>
+  </div>
+</main>
+<script src="../../shared/core.js"></script>
+<script>
+const{Store,UI,uid,$}=window.CISIPI;
+const PLAT={Pinterest:'#e60023',Instagram:'#e1306c',TikTok:'#25a8b5',YouTube:'#ff3b30',Facebook:'#1877f2',X:'#6b6b80',Blog:'#f9a825'};
+const ST=['Ide','Draft','Siap','Terbit'];
+Store.load('cicipi_calendar');
+let posts=Store.get('posts',[]);
+const d0=new Date();let view=new Date(d0.getFullYear(),d0.getMonth(),1),sel=iso(d0),editing=null;
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const persist=()=>Store.set('posts',posts);
+const MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+$('f_plat').innerHTML=Object.keys(PLAT).map(p=>`<option>${p}</option>`).join('');
+$('f_st').innerHTML=ST.map(p=>`<option>${p}</option>`).join('');
+const txt=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+function render(){
+  $('ttl').textContent=MN[view.getMonth()]+' '+view.getFullYear();
+  const cal=$('cal');cal.innerHTML=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<div class="dow">${d}</div>`).join('');
+  const first=new Date(view.getFullYear(),view.getMonth(),1),lead=(first.getDay()+6)%7,start=new Date(first);start.setDate(1-lead);
+  const todayS=iso(new Date());
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),ps=posts.filter(p=>p.date===k).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    if(i>=35&&d.getMonth()!==view.getMonth())break;
+    const el=document.createElement('div');el.className='day'+(d.getMonth()!==view.getMonth()?' out':'')+(k===todayS?' today':'')+(k===sel?' sel':'');
+    el.innerHTML=`<span class="n">${d.getDate()}</span>${ps.length>2?`<span class="load">${ps.length}</span>`:''}`+
+      ps.slice(0,2).map(p=>`<span class="it" style="background:${PLAT[p.platform]||'#666'}">${txt(p.title)}</span>`).join('')+(ps.length>2?`<span class="more">+${ps.length-2}</span>`:'')+
+      `<div class="dots">${ps.map(p=>`<i style="background:${PLAT[p.platform]||'#666'}"></i>`).join('')}</div>`;
+    el.onclick=()=>{sel=k;cancelEdit();render()};cal.appendChild(el);
+  }
+  renderDay();
+}
+function renderDay(){
+  const[y,m,d]=sel.split('-');$('dayTtl').textContent=`${+d} ${MN[m-1]} ${y}`;
+  if(!editing)$('f_date').value=sel;
+  const ps=posts.filter(p=>p.date===sel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  $('posts').innerHTML=ps.length?'':'<p class="muted small">Belum ada konten di tanggal ini.</p>';
+  ps.forEach(p=>{const el=document.createElement('div');el.className='post';
+    el.innerHTML=`<div class="bar" style="background:${PLAT[p.platform]||'#666'}"></div><div style="flex:1;min-width:0"><b>${txt(p.title)}</b><span class="st">${p.status}</span><div class="m">${p.platform}${p.time?' · '+p.time:''}</div>${p.note?`<div class="m" style="white-space:pre-wrap;margin-top:4px">${txt(p.note)}</div>`:''}<div class="row mt"><button class="btn small secondary" data-a="e">Edit</button><button class="btn small ghost" data-a="n">Status ›</button><button class="btn small warn" data-a="d">Hapus</button></div></div>`;
+    el.querySelector('[data-a=e]').onclick=()=>edit(p);
+    el.querySelector('[data-a=n]').onclick=()=>{p.status=ST[(ST.indexOf(p.status)+1)%ST.length];persist();render()};
+    el.querySelector('[data-a=d]').onclick=()=>{if(confirm('Hapus "'+p.title+'"?')){posts=posts.filter(x=>x.id!==p.id);persist();render()}};
+    $('posts').appendChild(el)});
+}
+function edit(p){editing=p.id;$('formTtl').textContent='Edit konten';$('f_title').value=p.title;$('f_plat').value=p.platform;$('f_st').value=p.status;$('f_time').value=p.time||'';$('f_date').value=p.date;$('f_note').value=p.note||'';$('f_title').focus()}
+function cancelEdit(){editing=null;$('formTtl').textContent='Tambah konten';['f_title','f_time','f_note'].forEach(i=>$(i).value='');$('f_date').value=sel}
+$('cancel').onclick=cancelEdit;
+$('save').onclick=()=>{
+  const title=$('f_title').value.trim();if(!title){UI.toast('Isi judul dulu','warn');return}
+  const date=$('f_date').value||sel,o={title,platform:$('f_plat').value,status:$('f_st').value,time:$('f_time').value,date,note:$('f_note').value.trim()};
+  if(editing){Object.assign(posts.find(p=>p.id===editing),o)}else posts.push({id:uid(),...o});
+  persist();sel=date;const[y,m]=date.split('-');view=new Date(+y,m-1,1);cancelEdit();render();UI.toast('Tersimpan ✓','ok');
+};
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$('today').onclick=()=>{const n=new Date();view=new Date(n.getFullYear(),n.getMonth(),1);sel=iso(n);cancelEdit();render()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({posts},null,2)],{type:'application/json'}));a.download='content-calendar-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove()};
+$('imp').onclick=()=>$('impFile').click();
+$('impFile').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.posts))throw 0;
+  const ids=new Set(posts.map(p=>p.id));j.posts.forEach(p=>{if(p&&p.title&&p.date&&!ids.has(p.id))posts.push({id:p.id||uid(),title:String(p.title),platform:PLAT[p.platform]?p.platform:'Blog',status:ST.includes(p.status)?p.status:'Ide',time:p.time||'',date:String(p.date),note:p.note||''})});
+  persist();render();UI.toast('Import selesai ✓','ok')}catch(x){UI.toast('File tidak valid','err')}e.target.value=''};
+render();
+</script>
+</body>
+</html>
