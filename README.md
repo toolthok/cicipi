@@ -28,6 +28,7 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 | 🇮🇩 Twibbon Maker | ✅ Live | [Buka](tools/twibbon/index.html) |
 | © Watermark Foto | ✅ Live | [Buka](tools/watermark/index.html) |
 | 📅 Content Calendar | ✅ Live | [Buka](tools/content-calendar/index.html) |
+| 🎬 Video Motion Prompt | ✅ Live | [Buka](tools/video-motion/index.html) |
 | 📈 Trend Finder | 🕐 Coming soon | — |
 | ▦ QR Generator | 🕐 Coming soon | — |
 

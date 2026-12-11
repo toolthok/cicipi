@@ -7,7 +7,7 @@
    featured  : true = kartu besar                                              */
 window.CISIPI_TOOLS={
   site:{name:'CISIPI',tagline:'Content Creator Platform'},
-  categories:{design:'🎨 Design',text:'✍️ AI Text',image:'🖼️ Image',planning:'📅 Planning'},
+  categories:{design:'🎨 Design',text:'✍️ AI Text',image:'🖼️ Image',planning:'📅 Planning',video:'🎬 Video'},
   tools:[
     {id:'pinstudio',name:'PinStudio',icon:'📌',cat:'design',status:'live',ai:false,featured:true,visibility:'public',path:'tools/pinstudio/index.html',
      desc:'Pinterest affiliate pin maker dengan 50+ template, 12 tema warna, canvas editor lengkap, background remover, dan integrasi Amazon Associates. Buat pin profesional dalam hitungan menit.',
@@ -71,6 +71,9 @@ window.CISIPI_TOOLS={
      desc:"Tambah watermark teks ke foto produk atau karya: pojok, tengah, atau ubin miring. Ukuran foto tetap.",
      tags:["Watermark","Proteksi","Logo"]},
     /* STUDIO:END */
+    {id:'video-motion',name:'Video Motion Prompt',icon:'🎬',cat:'video',status:'live',ai:'chat',visibility:'public',path:'tools/video-motion/index.html',
+     desc:'Fitur video pertama: klik-klik pilih sumber (YouTube, voice-over, klip sendiri), isi naskah, pilih dari 30+ gaya, lalu salin prompt lengkap untuk AI.',
+     tags:['Video','Motion','Prompt','30+ gaya']},
     {id:'palette-gen',name:'Palette Gen',icon:'🌈',cat:'design',status:'live',ai:false,visibility:'public',path:'tools/palette-gen/index.html',
      desc:'Ambil palet dari foto atau buat harmoni warna. Export CSS, HEX, RGB, JSON.',
      tags:['Color','Palette']},

@@ -15,6 +15,7 @@
 - [x] Image Resizer — preset Pinterest/IG/Story/YouTube/FB/X + kustom, crop/utuh/blur, ZIP
 - [x] Caption Writer — template instan + prompt siap tempel ke AI
 - [x] Hashtag Generator — dari kata kunci + niche, batas per platform
+- [x] Video Motion Prompt (fitur video pertama) — pilih sumber (YouTube/voice-over/klip/teks), naskah → adegan otomatis, 30+ gaya, prompt siap tempel ke AI (HTML atau Remotion)
 - [x] Palette Generator — dari foto (k-means) atau harmoni warna, export CSS/HEX/RGB/JSON
 
 ---

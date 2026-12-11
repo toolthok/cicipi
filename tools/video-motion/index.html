@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Video Motion Prompt — CISIPi</title>
+<meta name="description" content="Bikin video motion graphics tanpa belajar software berat: klik-klik pilih sumber dan gaya, lalu salin prompt lengkap untuk AI.">
+<meta property="og:title" content="Video Motion Prompt — CISIPi">
+<meta property="og:description" content="Klik-klik pilih sumber, isi, dan 30+ gaya, lalu salin prompt lengkap untuk AI.">
+<meta property="og:image" content="../../assets/logo.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px;border:1px solid var(--border);background:var(--bg);color:var(--muted);border-radius:99px;font:700 12px var(--font-body);cursor:pointer}
+.steps button b{width:20px;height:20px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:11px}
+.steps button.on{border-color:var(--brand);color:var(--text)}
+.steps button.on b{background:var(--brand);color:#fff}
+.steps button.done b{background:var(--green);color:#fff}
+@media(max-width:520px){.steps button span{display:none}}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{border:1.5px solid var(--border);background:var(--bg);border-radius:12px;padding:14px;cursor:pointer;transition:.15s}
+.opt:hover{border-color:var(--brand)}
+.opt.on{border-color:var(--brand);background:var(--brand-soft)}
+.opt .t{font-weight:700;font-size:14px}
+.opt .d{font-size:12px;color:var(--muted);margin-top:4px}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-height:470px;overflow:auto;padding:2px}
+.sty{cursor:pointer;border:2px solid transparent;border-radius:12px;padding:4px;transition:.15s;background:var(--bg)}
+.sty:hover{border-color:var(--border)}
+.sty.on{border-color:var(--brand)}
+.sty .pv{aspect-ratio:9/14;border-radius:8px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px}
+.sty .pv i{position:absolute;top:8px;right:8px;width:14px;height:14px;border-radius:50%}
+.sty .pv em{font:800 22px var(--font-head);font-style:normal;line-height:1}
+.sty .pv u{display:block;height:4px;width:36%;margin-top:6px;border-radius:2px;text-decoration:none}
+.sty .nm{font-size:11px;font-weight:700;margin:6px 2px 2px;line-height:1.2}
+.sty .cd{font-size:10px;color:var(--muted2);margin:0 2px 2px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.sum{font-size:13px;color:var(--muted);line-height:1.8}
+.sum b{color:var(--text)}
+.sc{display:flex;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)}
+.sc span:first-child{color:var(--brand2);font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">🎬 Video Motion Prompt</div><div style="width:80px"></div></div>
+<main class="tool-main">
+  <p class="muted mb">Video motion graphics tanpa belajar software berat. Klik-klik pilih, lalu salin prompt lengkapnya ke AI (Claude, ChatGPT, Gemini).</p>
+  <div class="steps" id="steps"></div>
+  <div class="two-col">
+    <div>
+      <!-- 1 -->
+      <section class="card" data-s="0"><h2>1 · Kamu punya aset apa?</h2>
+        <div class="opts" id="srcOpts"></div>
+        <div id="srcExtra" class="mt"></div>
+      </section>
+      <!-- 2 -->
+      <section class="card" data-s="1"><h2>2 · Isi video</h2>
+        <label>Judul / topik</label><input id="topic" placeholder="Contoh: 5 tips jualan di TikTok Shop">
+        <label>Naskah (opsional, 1 baris = 1 adegan)</label>
+        <textarea id="script" style="min-height:130px" placeholder="Kosongkan kalau mau AI yang menyusun. Contoh:&#10;Banyak yang tanya cara bikin video ini&#10;Caranya gampang, cuma 3 langkah&#10;Langkah 1: pilih gaya&#10;Coba sekarang, gratis"></textarea>
+        <div class="grid2">
+          <div><label>Durasi (detik)</label><input id="dur" type="number" min="5" max="180" value="30"></div>
+          <div><label>Bahasa</label><select id="lang"><option>Indonesia santai</option><option>Indonesia formal</option><option>English</option></select></div>
+        </div>
+        <label>Rasio</label><div class="seg" id="ratio"></div>
+        <label>Platform</label><div class="chips" id="plat"></div>
+        <label>Ajakan di akhir (CTA)</label><input id="cta" placeholder="Contoh: Follow untuk tips lainnya">
+      </section>
+      <!-- 3 -->
+      <section class="card" data-s="2"><h2>3 · Pilih gaya <span class="muted small" id="styCnt"></span></h2>
+        <div class="chips mb" id="grp"></div>
+        <div class="styles" id="styles"></div>
+      </section>
+      <!-- 4 -->
+      <section class="card" data-s="3"><h2>4 · Hasil dikerjakan pakai apa?</h2>
+        <div class="opts" id="engOpts"></div>
+        <label>Catatan tambahan (opsional)</label><textarea id="note" style="min-height:60px" placeholder="Warna brand, logo, musik, hal yang harus ada / dihindari"></textarea>
+        <button class="btn block mt" id="submit">✨ Submit — buat prompt</button>
+      </section>
+      <div class="nav"><button class="btn secondary" id="prev">‹ Kembali</button><button class="btn" id="next">Lanjut ›</button></div>
+    </div>
+    <div style="position:sticky;top:76px">
+      <div class="card"><h2>Ringkasan</h2><div class="sum" id="sum"></div></div>
+      <div class="card" id="outCard" style="display:none"><h2>Prompt siap pakai</h2>
+        <div class="outbox" id="out" style="max-height:340px;overflow:auto;font-size:12px"></div>
+        <div class="row mt"><button class="btn" id="cp">📋 Salin</button><button class="btn secondary" id="dl">⬇️ .txt</button></div>
+        <div class="chips mt"><a class="chip" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="chip" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="chip" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a></div>
+        <p class="hint">Tempel prompt di chat AI. Kalau punya file (voice-over, klip), unggah juga di chat yang sama.</p>
+      </div>
+      <button class="btn ghost block small" id="reset">🗑️ Mulai ulang</button>
+    </div>
+  </div>
+</main>
+<script src="../../shared/core.js"></script>
+<script>
+const{UI,$,Store,esc}=window.CISIPI;
+Store.load('cicipi_video_motion');
+
+const SRC=[
+ {id:'yt',t:'Ambil dari YouTube',d:'Tempel link, AI merangkum jadi video pendek.'},
+ {id:'vo',t:'Punya voice-over',d:'Rekaman suara kamu; visual dibuat dari audionya.'},
+ {id:'clip',t:'Punya video sendiri',d:'Klip footage asli; ditambah teks dan motion.'},
+ {id:'txt',t:'Mulai dari teks saja',d:'Cuma ide / naskah; semua visual dibuat dari nol.'}];
+const ENG=[
+ {id:'html',t:'Satu file HTML',d:'Animasi jalan di browser, tanpa install. Direkam layar.'},
+ {id:'remotion',t:'Remotion (React)',d:'Proyek yang bisa dirender jadi file MP4 beneran.'}];
+const RATIO={'9:16':'Vertikal','1:1':'Kotak','16:9':'Lebar'};
+const PLAT=['TikTok','Reels','YouTube Shorts','YouTube','Facebook'];
+/* nama, grup, bg, teks, aksen, gerak */
+const ST=[
+['Minimalist','Bersih','#f2f1ee','#111','#e5483c','tipografi hitam tebal, ruang kosong luas, fade dan slide halus'],
+['Swiss Grid','Bersih','#ffffff','#111','#ff3b30','grid ketat, teks rata kiri, garis tipis, transisi geser presisi'],
+['Paper Notes','Bersih','#f6efe0','#3b2f22','#d9822b','kertas bertekstur, teks muncul seperti ditulis, sticky note'],
+['Soft Pastel','Bersih','#fbe9f1','#4a3555','#b79ced','warna pastel lembut, bentuk membulat, gerak pegas pelan'],
+['Mono Editorial','Bersih','#e9e9e9','#000','#000','majalah hitam-putih, huruf serif besar, potongan cepat'],
+['Pop Comic','Berani','#ffe14d','#111','#e5483c','balon teks komik, titik halftone, efek POW, gerak membal'],
+['Neo Brutal','Berani','#ffd6e8','#000','#6c4bff','kotak tebal bergaris hitam, bayangan keras, sudut tajam'],
+['Retro 80s','Berani','#2b1055','#ffd1f2','#00e5ff','matahari retro, garis grid miring, chrome, glow'],
+['Sunburst','Berani','#ff9f1c','#fff','#7a1fa2','sinar berputar dari tengah, huruf tebal, zoom dramatis'],
+['Kinetic Type','Berani','#111','#fff','#c6ff00','teks bergerak mengisi layar, ukuran melonjak, ritme cepat'],
+['Neon Night','Gelap','#0b0b1a','#fff','#ff2bd6','garis neon bercahaya, kota malam, kedip dan glow'],
+['Cyber Grid','Gelap','#050816','#bfe9ff','#00f0ff','grid 3D, HUD, glitch, data berjalan'],
+['Glass Depth','Gelap','#101826','#fff','#7aa2ff','kartu kaca buram, kedalaman 3D, parallax lembut'],
+['Terminal Code','Gelap','#0a0f0a','#9dff9d','#9dff9d','jendela terminal, teks diketik, kursor kedip'],
+['Aurora','Gelap','#0d1b2a','#fff','#52ffb8','gradien aurora mengalir, blur halus, teks melayang'],
+['Cozy Cafe','Hangat','#f1e4d3','#4a2f1d','#b5651d','warna kopi, foto hangat, teks tulisan tangan'],
+['Sunset Vibes','Hangat','#ff8a65','#fff','#ffe082','gradien senja, siluet, gerak lambat sinematik'],
+['Earth Natural','Hangat','#e7e1d1','#2f3d2a','#6b8f4e','daun dan tekstur alami, garis organik, fade lembut'],
+['Vintage Film','Hangat','#d9c7a3','#2a2118','#a33b20','butiran film, goresan, bingkai foto, flicker'],
+['Handwritten Diary','Hangat','#fff7e6','#2d3a8c','#e57373','halaman buku harian, coretan, stiker washi tape'],
+['Corporate Blue','Bisnis','#eef3fb','#0b2a55','#1f6feb','rapi profesional, ikon datar, transisi bersih'],
+['Pitch Deck','Bisnis','#ffffff','#101828','#7f56d9','slide presentasi, angka besar, bagan muncul bertahap'],
+['Data Dashboard','Bisnis','#0f172a','#e2e8f0','#22d3ee','grafik hidup, angka menghitung naik, kartu statistik'],
+['Luxury Gold','Bisnis','#0c0c0c','#f5e6c4','#d4af37','hitam dan emas, serif elegan, kilau, gerak anggun'],
+['Startup Fresh','Bisnis','#f0fff4','#064e3b','#10b981','ikon ramah, gradien segar, mockup layar app'],
+['Bubble Candy','Seru','#e8f7ff','#1b3a57','#ff7ab8','gelembung warna-warni, huruf gemuk, membal'],
+['Sticker Pack','Seru','#fff4e0','#222','#ff5d5d','stiker bergaris putih, tempel dan goyang, emoji'],
+['Doodle Sketch','Seru','#ffffff','#111','#2f80ed','coretan tangan, panah, lingkaran, garis tergambar'],
+['Pixel Game','Seru','#1a1c2c','#f4f4f4','#ffcd75','pixel 8-bit, HUD game, level up, suara retro'],
+['Y2K Chrome','Seru','#d7e3ff','#1c1c3a','#ff6bd6','krom mengilap, bintang, gelembung, futuristik 2000-an'],
+['Cinematic Bars','Seru','#000','#fff','#e0b04a','bar hitam film, judul lebar, zoom lambat, grain'],
+['Collage Cutout','Seru','#efe6d8','#222','#e5483c','potongan kertas, tape, foto digunting, gerak stop-motion'],
+['Isometric 3D','Seru','#e8eefc','#13213d','#4f7cff','blok isometrik, objek 3D berputar, bayangan lembut']];
+const GRP=['Semua',...new Set(ST.map(s=>s[1]))];
+
+const persist=()=>{Object.assign(Store.data,D);Store.save()};
+const D={src:'yt',link:'',topic:'',script:'',dur:30,lang:'Indonesia santai',ratio:'9:16',plat:'TikTok',cta:'',style:0,eng:'html',note:'',step:0,grp:'Semua'};
+Object.assign(D,Store.get());
+
+function opts(box,list,key,after){const el=$(box);el.innerHTML='';list.forEach(o=>{const d=document.createElement('div');d.className='opt'+(D[key]===o.id?' on':'');d.innerHTML=`<div class="t">${esc(o.t)}</div><div class="d">${esc(o.d)}</div>`;d.onclick=()=>{D[key]=o.id;persist();render()};el.appendChild(d)})}
+function chips(box,list,key){const el=$(box);el.innerHTML='';list.forEach(v=>{const c=document.createElement('span');c.className='chip'+(D[key]===v?' on':'');c.textContent=v;c.onclick=()=>{D[key]=v;persist();render()};el.appendChild(c)})}
+
+function srcExtra(){
+  const el=$('srcExtra');
+  if(D.src==='yt')el.innerHTML='<label>Link YouTube</label><input id="link" type="url" placeholder="https://youtube.com/watch?v=..." value="'+esc(D.link)+'">';
+  else if(D.src==='vo')el.innerHTML='<div class="callout">Unggah file audio voice-over di chat AI bersamaan dengan prompt. Prompt akan meminta AI menyelaraskan adegan dengan suaramu.</div>';
+  else if(D.src==='clip')el.innerHTML='<div class="callout">Unggah klip videomu di chat AI bersamaan dengan prompt. Prompt akan meminta AI menambah teks, transisi, dan motion di atasnya.</div>';
+  else el.innerHTML='<div class="callout">Cukup isi topik dan (kalau ada) naskah di langkah 2.</div>';
+  const l=$('link');if(l)l.oninput=()=>{D.link=l.value;persist();summary()};
+}
+
+function scenes(){
+  const dur=Math.max(5,+D.dur||30);
+  let lines=D.script.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  if(!lines.length)return null;
+  const w=lines.map(l=>Math.max(2,l.split(/\s+/).length)),tot=w.reduce((a,b)=>a+b,0);
+  let t=0;return lines.map((l,i)=>{const d=Math.max(1.5,Math.round(dur*w[i]/tot*10)/10);const r={n:i+1,from:t,d,text:l};t+=d;return r});
+}
+const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
+
+function build(){
+  const s=ST[D.style],sc=scenes();
+  const srcTxt={
+    yt:`Sumber: video YouTube ${D.link||'[tempel link di sini]'}. Ambil poin-poin utamanya, lalu ringkas jadi video pendek. Kalau kamu tidak bisa membuka link, minta aku menempelkan transkripnya.`,
+    vo:'Sumber: voice-over rekamanku (aku unggah file audionya di chat ini). Tanyakan transkrip atau penanda waktu kalau perlu, lalu sinkronkan setiap adegan dengan suara.',
+    clip:'Sumber: klip video milikku (aku unggah di chat ini). Pakai footage itu sebagai dasar, tambahkan teks, transisi, dan elemen motion di atasnya tanpa menutupi subjek.',
+    txt:'Sumber: hanya teks dari aku. Semua visual dibuat dari nol memakai bentuk, tipografi, dan ikon.'}[D.src];
+  const plan=sc?sc.map(r=>`${r.n}. [${fmt(r.from)}–${fmt(r.from+r.d)} dtk] ${r.text}`).join('\n')
+    :`Belum ada naskah. Susun sendiri: hook 0–3 detik, 3–5 poin inti, lalu penutup dengan ajakan. Total ${D.dur} detik.`;
+  const eng=D.eng==='remotion'
+    ?'Buat proyek Remotion (React + TypeScript): struktur folder lengkap, satu komponen per adegan, durasi dan fps di konfigurasi, serta perintah untuk preview dan render MP4. Jelaskan cara menjalankannya langkah demi langkah.'
+    :'Buat SATU file HTML (CSS + JavaScript, tanpa library eksternal selain font) yang memutar animasi otomatis sesuai urutan adegan, dengan tombol putar ulang. Ukuran kanvas mengikuti rasio dan tampil pas di layar.';
+  return `Kamu adalah motion designer. Buatkan video motion graphics sesuai brief ini.
+
+TUJUAN
+Judul / topik: ${D.topic||'[isi topik]'}
+Platform: ${D.plat}. Rasio ${D.ratio}. Durasi total ${D.dur} detik. Bahasa teks: ${D.lang}.
+${srcTxt}
+
+GAYA: ${s[0]} (L${String(D.style+1).padStart(2,'0')} · ${s[1]})
+Warna latar ${s[2]}, teks ${s[3]}, aksen ${s[4]}.
+Gerak: ${s[5]}.
+Pakai gaya ini konsisten di semua adegan: satu keluarga huruf, maksimal 3 warna.
+
+ADEGAN
+${plan}
+
+PENUTUP (CTA): ${D.cta||'sesuaikan dengan topik'}
+
+HASIL YANG DIMINTA
+${eng}
+
+ATURAN
+- Teks besar dan terbaca di layar ponsel; jaga area aman ${D.ratio==='9:16'?'(sisakan ruang atas dan bawah untuk UI platform)':'di tepi layar'}.
+- Satu ide per adegan, teks singkat, ritme enak ditonton.
+- Setiap adegan punya animasi masuk dan keluar yang jelas.
+- Sebelum membuat, tulis dulu storyboard singkat per adegan dan tanyakan kalau ada yang kurang jelas.${D.note?'\n\nCATATAN TAMBAHAN\n'+D.note:''}`;
+}
+
+function summary(){
+  const s=ST[D.style],sc=scenes();
+  $('sum').innerHTML=`<b>Sumber:</b> ${esc(SRC.find(x=>x.id===D.src).t)}<br><b>Topik:</b> ${esc(D.topic||'—')}<br><b>Format:</b> ${D.ratio} · ${D.dur} dtk · ${esc(D.plat)}<br><b>Gaya:</b> ${esc(s[0])}<br><b>Hasil:</b> ${esc(ENG.find(x=>x.id===D.eng).t)}`
+   +(sc?'<div class="mt">'+sc.map(r=>`<div class="sc"><span>${fmt(r.from)}s</span><span>${esc(r.text)}</span></div>`).join('')+'</div>':'');
+}
+
+function styles(){
+  const el=$('styles');el.innerHTML='';let n=0;
+  ST.forEach((s,i)=>{if(D.grp!=='Semua'&&s[1]!==D.grp)return;n++;
+    const d=document.createElement('div');d.className='sty'+(D.style===i?' on':'');
+    d.innerHTML=`<div class="pv" style="background:${s[2]};color:${s[3]}"><i style="background:${s[4]}"></i><em>Aa</em><u style="background:${s[4]}"></u></div><div class="nm">${esc(s[0])}</div><div class="cd">L${String(i+1).padStart(2,'0')} · ${esc(s[1])}</div>`;
+    d.onclick=()=>{D.style=i;persist();render()};el.appendChild(d)});
+  $('styCnt').textContent=`· ${n} dari ${ST.length} gaya`;
+  chips('grp',GRP,'grp');
+}
+
+function render(){
+  const st=$('steps');st.innerHTML='';
+  ['Aset','Isi','Gaya','Hasil'].forEach((t,i)=>{const b=document.createElement('button');b.className=(D.step===i?'on':'')+(i<D.step?' done':'');b.innerHTML=`<b>${i<D.step?'✓':i+1}</b><span>${t}</span>`;b.onclick=()=>{D.step=i;persist();render()};st.appendChild(b)});
+  document.querySelectorAll('section[data-s]').forEach(x=>x.style.display=(+x.dataset.s===D.step)?'':'none');
+  $('prev').style.visibility=D.step?'visible':'hidden';$('next').style.display=D.step<3?'':'none';
+  opts('srcOpts',SRC,'src');opts('engOpts',ENG,'eng');srcExtra();
+  chips('plat',PLAT,'plat');
+  const r=$('ratio');r.innerHTML='';Object.keys(RATIO).forEach(k=>{const b=document.createElement('button');b.className=D.ratio===k?'on':'';b.textContent=k+' '+RATIO[k];b.onclick=()=>{D.ratio=k;persist();render()};r.appendChild(b)});
+  styles();summary();
+}
+
+[['topic','topic'],['script','script'],['dur','dur'],['lang','lang'],['cta','cta'],['note','note']].forEach(([id,k])=>{const e=$(id);e.value=D[k];e.oninput=()=>{D[k]=e.value;persist();summary()}});
+$('prev').onclick=()=>{D.step=Math.max(0,D.step-1);persist();render();scrollTo(0,0)};
+$('next').onclick=()=>{D.step=Math.min(3,D.step+1);persist();render();scrollTo(0,0)};
+$('submit').onclick=()=>{if(!D.topic.trim()){UI.toast('Isi judul / topik dulu di langkah 2','warn');D.step=1;persist();render();return}
+  $('out').textContent=build();$('outCard').style.display='';$('outCard').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('cp').onclick=async()=>{const t=$('out').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}UI.toast('Prompt disalin','ok')};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').textContent],{type:'text/plain'}));a.download='prompt-video-motion.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('reset').onclick=async()=>{if(await UI.confirm('Mulai ulang?','Semua isian di tool ini akan dihapus.')){Store.clear();location.reload()}};
+render();
+</script>
+</body>
+</html>
