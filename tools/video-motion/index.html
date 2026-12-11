@@ -41,6 +41,23 @@
 .sum b{color:var(--text)}
 .sc{display:flex;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)}
 .sc span:first-child{color:var(--brand2);font-weight:700;white-space:nowrap}
+
+.pvbox{width:150px;aspect-ratio:9/16;margin:0 auto 10px;border-radius:14px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:14px;box-shadow:var(--shadow)}
+.pvbox .tx{font-size:19px;line-height:1.15;word-break:break-word}
+.pvbox .bar{height:5px;width:44px;border-radius:3px;margin-top:10px}
+.pvbox .tg{position:absolute;left:10px;top:10px;font:700 9px var(--font-body);opacity:.6}
+@keyframes mfade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes mpop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes mslam{0%{opacity:0;transform:scale(2.2)}70%{opacity:1;transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes mtype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes mwipe{from{clip-path:inset(0 0 100% 0);transform:translateY(8px)}to{clip-path:inset(0);transform:none}}
+@keyframes mzoom{from{opacity:0;transform:scale(1.35)}to{opacity:1;transform:scale(1)}}
+@keyframes mglow{0%{opacity:0}20%{opacity:.4}30%{opacity:.1}45%{opacity:1}100%{opacity:1}}
+@keyframes mfloat{from{opacity:0;transform:translateY(18px) rotate(-2deg)}to{opacity:1;transform:none}}
+.m-fade{animation:mfade .7s ease both}.m-pop{animation:mpop .6s cubic-bezier(.3,1.4,.5,1) both}
+.m-slam{animation:mslam .45s cubic-bezier(.2,.9,.3,1) both}.m-type{animation:mtype 1.1s steps(14) both}
+.m-wipe{animation:mwipe .65s ease-out both}.m-zoom{animation:mzoom 1s ease-out both}
+.m-glow{animation:mglow .9s linear both}.m-float{animation:mfloat .9s ease-out both}
 </style>
 </head>
 <body>
@@ -82,6 +99,7 @@
       <div class="nav"><button class="btn secondary" id="prev">‹ Kembali</button><button class="btn" id="next">Lanjut ›</button></div>
     </div>
     <div style="position:sticky;top:76px">
+      <div class="card"><h2>Pratinjau gaya</h2><div class="pvbox" id="pv"><span class="tg" id="pvTg"></span><div class="tx" id="pvTx"></div><div class="bar" id="pvBar"></div></div><p class="hint center" id="pvInfo"></p></div>
       <div class="card"><h2>Ringkasan</h2><div class="sum" id="sum"></div></div>
       <div class="card" id="outCard" style="display:none"><h2>Prompt siap pakai</h2>
         <div class="outbox" id="out" style="max-height:340px;overflow:auto;font-size:12px"></div>
@@ -146,6 +164,38 @@ const ST=[
 const GRP=['Semua',...new Set(ST.map(s=>s[1]))];
 
 const persist=()=>{Object.assign(Store.data,D);Store.save()};
+/* font, jenis gerak, dekorasi latar (gambar|ukuran) — satu baris per gaya, urutan sama dengan ST */
+const TPL=[
+['Inter:800','fade',''],['Archivo Black','wipe','linear-gradient(#0001 1px,transparent 1px)|100% 24px'],['Caveat:700','type','repeating-linear-gradient(#0000 0 23px,#9bb7d466 23px 24px)|'],
+['Fredoka:600','float','radial-gradient(circle at 20% 15%,#fff9 0 18%,transparent 19%)|'],['DM Serif Display','wipe',''],['Bangers','pop','radial-gradient(#0002 1.5px,transparent 2px)|10px 10px'],
+['Archivo Black','slam',''],['Bungee','glow','repeating-linear-gradient(0deg,#ff2bd633 0 2px,transparent 2px 14px)|'],['Anton','zoom','repeating-conic-gradient(#ffffff2a 0 10deg,transparent 10deg 20deg)|'],
+['Anton','slam',''],['Syne:800','glow','radial-gradient(circle at 80% 10%,#ff2bd655,transparent 45%)|'],['Orbitron:700','glow','linear-gradient(#00f0ff22 1px,transparent 1px),linear-gradient(90deg,#00f0ff22 1px,transparent 1px)|20px 20px'],
+['Poppins:700','float','radial-gradient(circle at 30% 20%,#7aa2ff55,transparent 50%)|'],['Fira Code:500','type','repeating-linear-gradient(#0000 0 3px,#9dff9d14 3px 4px)|'],['Poppins:700','float','linear-gradient(160deg,#52ffb844,#7a5cff33 50%,transparent)|'],
+['Caveat:700','fade','radial-gradient(circle at 80% 90%,#b5651d33,transparent 50%)|'],['Poppins:700','zoom','linear-gradient(180deg,#ff8a65,#c2185b)|'],['DM Serif Display','fade','radial-gradient(circle at 10% 90%,#6b8f4e44,transparent 40%)|'],
+['Playfair Display:700','fade','radial-gradient(#0003 1px,transparent 1.5px)|6px 6px'],['Permanent Marker','type','repeating-linear-gradient(#0000 0 27px,#e5737333 27px 28px)|'],['Inter:800','wipe','linear-gradient(135deg,#1f6feb22,transparent 50%)|'],
+['Inter:800','fade',''],['Space Grotesk:700','wipe','linear-gradient(#22d3ee18 1px,transparent 1px)|100% 22px'],['Cormorant Garamond:700','fade','radial-gradient(circle at 50% 0,#d4af3744,transparent 60%)|'],
+['Poppins:700','pop','radial-gradient(circle at 90% 10%,#10b98133,transparent 45%)|'],['Fredoka:600','pop','radial-gradient(circle at 20% 80%,#ff7ab855 0 12%,transparent 13%),radial-gradient(circle at 85% 25%,#7ad7ff66 0 10%,transparent 11%)|'],['Bangers','pop',''],
+['Permanent Marker','wipe',''],['Press Start 2P','type','linear-gradient(#ffffff0d 1px,transparent 1px)|100% 8px'],['Syne:800','glow','radial-gradient(circle at 70% 20%,#ff6bd655,transparent 40%)|'],
+['Cormorant Garamond:700','zoom','linear-gradient(#000 12%,transparent 12% 88%,#000 88%)|'],['Permanent Marker','slam',''],['Poppins:700','float','linear-gradient(30deg,#4f7cff1c 12%,transparent 12.5%)|28px 48px']];
+const MOT={fade:'masuk naik pelan sambil memudar (0,7 dtk)',pop:'membal: membesar melewati ukuran lalu mengendap (0,6 dtk)',slam:'menghantam: mulai besar lalu mengecil tegas (0,45 dtk)',type:'diketik huruf demi huruf dari kiri (1 dtk)',wipe:'terbuka dari atas ke bawah seperti tirai (0,65 dtk)',zoom:'zoom-out lambat dari 135% ke 100% (1 dtk)',glow:'menyala berkedip seperti neon lalu stabil (0,9 dtk)',float:'melayang naik sambil sedikit miring lalu lurus (0,9 dtk)'};
+const fontName=i=>TPL[i][0].split(':')[0];
+const loaded={};
+function loadFont(i){const [f,w]=TPL[i][0].split(':');if(loaded[f])return;loaded[f]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+(w?':wght@'+w:'')+'&display=swap';document.head.appendChild(l)}
+let pvTimer=null,pvN=0;
+function preview(){
+  const i=D.style,s=ST[i],t=TPL[i],[img,sz]=t[2].split('|'),f=fontName(i);loadFont(i);
+  const box=$('pv');box.style.background=(img?img+(sz?'':''):'')||'';
+  box.style.backgroundColor=s[2];box.style.color=s[3];
+  if(img){box.style.backgroundImage=img;box.style.backgroundSize=sz||'auto'}else{box.style.backgroundImage='none'}
+  const tx=$('pvTx');tx.style.fontFamily="'"+f+"',system-ui,sans-serif";tx.style.fontWeight=(t[0].split(':')[1]||'400');tx.style.fontSize=f==='Press Start 2P'?'10px':(['Anton','Bangers','Bungee'].includes(f)?'26px':'19px');
+  if(['Anton','Bangers','Bungee','Archivo Black'].includes(f))tx.style.textTransform='uppercase';else tx.style.textTransform='none';
+  $('pvBar').style.background=s[4];$('pvTg').textContent=s[0];
+  const lines=[D.topic.trim()||'Judul videomu di sini','Poin penting nomor satu',D.cta.trim()||'Follow untuk tips lainnya'];
+  clearInterval(pvTimer);pvN=0;
+  const play=()=>{tx.className='tx';void tx.offsetWidth;tx.textContent=lines[pvN%3];tx.className='tx m-'+t[1];pvN++};
+  play();pvTimer=setInterval(play,2400);
+}
+
 const D={src:'yt',link:'',topic:'',script:'',dur:30,lang:'Indonesia santai',ratio:'9:16',plat:'TikTok',cta:'',style:0,eng:'html',note:'',step:0,grp:'Semua'};
 Object.assign(D,Store.get());
 
@@ -191,7 +241,10 @@ ${srcTxt}
 
 GAYA: ${s[0]} (L${String(D.style+1).padStart(2,'0')} · ${s[1]})
 Warna latar ${s[2]}, teks ${s[3]}, aksen ${s[4]}.
+Font: ${fontName(D.style)} (Google Fonts), judul besar, teks pendek.
 Gerak: ${s[5]}.
+Animasi masuk teks: ${MOT[TPL[D.style][1]]}. Pakai animasi yang sama di setiap adegan agar terasa satu keluarga.
+Dekorasi latar: ${TPL[D.style][2].split('|')[0]?'pola CSS ('+TPL[D.style][2].split('|')[0]+')':'polos tanpa pola'}.
 Pakai gaya ini konsisten di semua adegan: satu keluarga huruf, maksimal 3 warna.
 
 ADEGAN
@@ -233,7 +286,7 @@ function render(){
   opts('srcOpts',SRC,'src');opts('engOpts',ENG,'eng');srcExtra();
   chips('plat',PLAT,'plat');
   const r=$('ratio');r.innerHTML='';Object.keys(RATIO).forEach(k=>{const b=document.createElement('button');b.className=D.ratio===k?'on':'';b.textContent=k+' '+RATIO[k];b.onclick=()=>{D.ratio=k;persist();render()};r.appendChild(b)});
-  styles();summary();
+  styles();summary();preview();$('pvInfo').textContent=fontName(D.style)+' · gerak '+TPL[D.style][1];
 }
 
 [['topic','topic'],['script','script'],['dur','dur'],['lang','lang'],['cta','cta'],['note','note']].forEach(([id,k])=>{const e=$(id);e.value=D[k];e.oninput=()=>{D[k]=e.value;persist();summary()}});
