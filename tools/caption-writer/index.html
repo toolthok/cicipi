@@ -28,8 +28,8 @@
       <label><input type="checkbox" id="emo" checked> Pakai emoji</label>
     </div>
     <div>
-      <div class="card"><h2>Caption instan</h2><p class="hint" style="margin:-6px 0 10px">Dibuat dari template di browser — edit sesuai gaya kamu.</p><div id="caps"></div><button class="btn block mt" id="regen">🎲 Buat ulang</button></div>
-      <div class="card"><h2>Prompt untuk AI</h2><p class="hint" style="margin:-6px 0 10px">Salin, tempel ke ChatGPT / Claude / Gemini untuk hasil yang lebih kaya.</p><div class="outbox" id="prompt"></div><button class="btn secondary block mt" id="cp">📋 Salin prompt</button>
+      <div id="tabBar"></div><div class="card" id="pInst"><h2>Caption instan</h2><p class="hint" style="margin:-6px 0 10px">Dibuat dari template di browser — edit sesuai gaya kamu.</p><div id="caps"></div><button class="btn block mt" id="regen">🎲 Buat ulang</button></div>
+      <div class="card hidden" id="pAI"><h2>Prompt untuk AI</h2><p class="hint" style="margin:-6px 0 10px">Salin, tempel ke ChatGPT / Claude / Gemini untuk hasil yang lebih kaya.</p><div class="outbox" id="prompt"></div><button class="btn secondary block mt" id="cp">📋 Salin prompt</button>
         <div class="chips mt"><a class="chip" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="chip" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="chip" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a></div>
         <label>Jawaban AI (tempel di sini)</label><textarea id="ans" style="min-height:90px" placeholder="Tempel caption dari AI. Variasi dipisah baris ---"></textarea>
         <button class="btn block mt" id="useAns">✨ Tampilkan sebagai caption</button><div id="aiCaps" class="mt"></div></div>
@@ -86,7 +86,7 @@ $('useAns').onclick=()=>{const parts=$('ans').value.split(/^\s*-{3,}\s*$/m).map(
     const ta=d.querySelector('textarea'),n=d.querySelector('span');ta.value=t;const upd=()=>n.textContent=ta.value.length+' karakter';ta.oninput=upd;upd();d.querySelector('button').onclick=()=>cp(ta.value);box.appendChild(d)});
   UI.toast(parts.length+' caption ditampilkan — edit bila perlu','ok')};
 $('regen').onclick=caps;$('cp').onclick=()=>cp(prompt());
-draw();go();
+draw();go();window.CISIPI.tabs($('tabBar'),[['i','⚡ Instan (template)'],['a','✨ Dengan AI']],{i:$('pInst'),a:$('pAI')},null,'i');
 </script>
 </body>
 </html>

@@ -27,34 +27,35 @@ function mount(id){
   app.innerHTML=`<div class="two-col"><div>
     <div class="card tight"><div class="stage"><canvas id="cv"></canvas></div><p class="hint" id="hint"></p>
       <div class="row mt"><button class="btn" id="dlP">⬇️ Unduh PNG</button><button class="btn secondary" id="dlJ">JPG</button></div></div>
-    <div class="card tight hidden" id="bgCard"><div class="step" style="margin-top:0">Hapus latar foto utama</div>
+    <div class="card tight hidden" id="bgCard"><div class="step" style="margin-top:0">Hapus latar foto utama</div><div id="bgBar"></div><div id="bgAI" class="hidden"></div><div id="bgMan">
       <div class="stage"><div id="pickWrap"></div></div><p class="hint">Ketuk warna latar lama. Di HP: geser untuk membidik, lepas untuk mengambil.</p>
       <div class="chips" id="smp"></div>
       <label>Toleransi: <span id="tv">20</span></label><input type="range" id="tl" min="1" max="100" value="20">
       <label>Mode</label><select id="md"><option value="edge">Dari tepi foto</option><option value="connected">Area menyambung dari titik</option><option value="all">Semua yang cocok</option></select>
       <label>Kikis tepi: <span id="ev">1</span>px</label><input type="range" id="er" min="0" max="6" value="1">
-      <label>Halus tepi: <span id="fv">1</span>px</label><input type="range" id="fe" min="0" max="5" value="1"></div>
+      <label>Halus tepi: <span id="fv">1</span>px</label><input type="range" id="fe" min="0" max="5" value="1"></div></div>
   </div><div class="card" id="ctl"></div></div>`;
   const cv=$('cv'),ctx=cv.getContext('2d'),ctl=$('ctl');
   $('hint').textContent=P.hint||'Ketuk area foto di gambar untuk memilih foto. Geser foto untuk memindah, cubit untuk zoom.';
 
   /* ---------- panel kontrol ---------- */
   const useAI=(P.fields||[]).length>=2;
-  let h=!useAI?'':`<details class="aibox" id="aiBox"><summary>✨ Bantu AI — isi teks otomatis (opsional)</summary>
+  const hAI=!useAI?'':`<div class="aibox" id="aiBox">
     <p class="hint">① Tulis kebutuhanmu → ② salin prompt ke chat AI → ③ tempel jawabannya di bawah.</p>
     <label>Kebutuhanmu</label><textarea id="aiNeed" style="min-height:56px" placeholder="${E(P.aiEx||'Ceritakan singkat: untuk apa, siapa sasarannya, dan nada yang diinginkan.')}"></textarea>
     <button class="btn secondary block mt" id="aiMk">📋 Buat &amp; salin prompt</button>
     <textarea id="aiP" class="hidden" readonly style="min-height:90px;margin-top:8px"></textarea>
     <div class="chips mt"><a class="chip" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="chip" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="chip" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a></div>
     <label>Jawaban AI (tempel di sini)</label><textarea id="aiAns" style="min-height:80px" placeholder='{"..." : "..."}'></textarea>
-    <button class="btn block mt" id="aiGo">✨ Terapkan ke desain</button></details>`;
-  h=h+'';
+    <button class="btn block mt" id="aiGo">✨ Terapkan ke desain</button></div>`;
+  let h='';
   if(maxSlots){h+='<div class="step" style="margin-top:0">Foto</div>';P.slots.forEach((s,i)=>h+=`<div class="slotrow" data-i="${i}"><span>${E(s.n)}</span><button class="btn small secondary" data-a="pick">Pilih</button><button class="btn small ghost" data-a="clr">✕</button></div>`);
     h+='<div id="zmBox" class="hidden"><label>Zoom foto terpilih: <span id="zv">100</span>%</label><input type="range" id="zm" min="40" max="300" value="100"></div>'}
   h+='<div class="step">Ukuran</div><div class="chips" id="sz"></div><div class="step">Tema warna</div><div class="chips" id="tm"></div>';
   (P.fields||[]).forEach(f=>h+=`<label>${E(f.label)}</label>`+(f.area?`<textarea data-f="${f.k}" style="min-height:64px" placeholder="${E(f.ph||'')}">${E(f.def||'')}</textarea>`:`<input data-f="${f.k}" value="${E(f.def||'')}" placeholder="${E(f.ph||'')}">`));
   (P.opts||[]).forEach(o=>{h+=o.type==='check'?`<label><input type="checkbox" data-o="${o.k}" ${o.def?'checked':''}> ${E(o.label)}</label>`:`<div class="step">${E(o.label)}</div><div class="chips" data-oc="${o.k}"></div>`});
-  ctl.innerHTML=h;
+  ctl.innerHTML=(useAI?'<div id="modeBar"></div><div id="paneAI" class="hidden">'+hAI+'</div>':'')+'<div id="paneM">'+h+'</div>';
+  const modeTabs=useAI?C.tabs($('modeBar'),[['m','✍️ Isi manual'],['a','✨ Isi dengan AI']],{m:$('paneM'),a:$('paneAI')},null,'m'):null;
   const chips=(box,items,get,set,label=x=>x)=>{box.innerHTML='';items.forEach(it=>{const c=document.createElement('span');c.className='chip'+(get(it)?' on':'');c.textContent=label(it);c.onclick=()=>{set(it);chips(box,items,get,set,label);draw()};box.appendChild(c)})};
   chips($('sz'),P.sizes,s=>s===size,s=>{size=s;slots.forEach(x=>{if(x){x.ox=x.oy=0}})},s=>s.n);
   const tm=$('tm'),thB=[];P.themes.forEach(t=>{const b=document.createElement('button');thB.push(b);b.className='th'+(t===th?' on':'');b.title=t.n;b.style.background=`linear-gradient(135deg,${t.bg},${t.bg2||t.bg})`;b.onclick=()=>{th=t;tm.querySelectorAll('.th').forEach(x=>x.classList.toggle('on',x===b));draw()};tm.appendChild(b)});
@@ -66,22 +67,23 @@ function mount(id){
   function openPicker(i){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{if(f.files[0])loadSlot(i,f.files[0])};f.click()}
   async function loadSlot(i,file){
     if(!/^image\//.test(file.type)){UI.toast('File bukan gambar','err');return}
-    try{const img=await I.fileToImage(file),src=I.toWork(img,P.work||1600);slots[i]={src,img:src,ox:0,oy:0,z:1,samples:[]};active=i;
+    try{const img=await I.fileToImage(file),src=I.toWork(img,P.work||1600);slots[i]={src,img:src,ox:0,oy:0,z:1,samples:[],mode:(i===0&&typeof bgTabs!=='undefined'&&bgTabs.get()==='a')?'ai':'manual'};active=i;
       if(i===0&&P.bgRemove)startBg();zoomUI();draw()}catch(e){UI.toast('Gagal memuat gambar','err')}}
   ctl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.closest('.slotrow').dataset.i;
     if(b.dataset.a==='pick')openPicker(i);else{slots[i]=null;if(i===0)$('bgCard').classList.add('hidden');zoomUI();draw()}});
   function zoomUI(){const s=slots[active];$('zmBox')&&$('zmBox').classList.toggle('hidden',!(s&&s.src));if(s){$('zm').value=Math.round(s.z*100);$('zv').textContent=Math.round(s.z*100)}}
   $('zm')&&($('zm').oninput=e=>{const s=slots[active];if(s){s.z=e.target.value/100;$('zv').textContent=e.target.value;draw()}});
   /* ---------- hapus latar (slot 0) ---------- */
-  const aiw=I.aiWidget({getSrc:()=>slots[0]&&slots[0].src,onMask:a=>{slots[0].ai=a;recut()},onClear:()=>{if(slots[0]){slots[0].ai=null;recut()}}});
-  $('bgCard').insertBefore(aiw,$('bgCard').children[1]);
+  const aiw=I.aiWidget({getSrc:()=>slots[0]&&slots[0].src,onMask:a=>{slots[0].ai=a;slots[0].mode='ai';recut()}});
+  $('bgAI').appendChild(aiw);
+  const bgTabs=C.tabs($('bgBar'),[['m','🎯 Pipet (manual)'],['a','🤖 AI']],{m:$('bgMan'),a:$('bgAI')},id=>{if(slots[0]){slots[0].mode=id==='a'?'ai':'manual';recut()}},'m');
   function startBg(){const s=slots[0];$('bgCard').classList.remove('hidden');aiw.reset();
     const w=$('pickWrap');w.innerHTML='<canvas id="pickCv"></canvas>';const pc=$('pickCv');pc.width=s.src.width;pc.height=s.src.height;pc.getContext('2d').drawImage(s.src,0,0);
     picker=I.picker(pc,s.src,p=>{if(s.samples.length>=6){UI.toast('Maks 6 titik','warn');return}s.samples.push(p);smp();recut()});smp()}
   function smp(){const s=slots[0],b=$('smp');b.innerHTML='';s.samples.forEach((p,i)=>{const d=document.createElement('span');d.className='sample';const c=I.hex(p.r,p.g,p.b);
     d.innerHTML=`<i style="background:${c}"></i>${i+1} ${c}<button title="Hapus">×</button>`;d.querySelector('button').onclick=()=>{s.samples.splice(i,1);smp();recut()};b.appendChild(d)});picker&&picker.setSamples(s.samples)}
   let rc=0;function recut(){if(rc)return;rc=requestAnimationFrame(()=>{rc=0;const s=slots[0];if(!s)return;
-    if(s.ai){const c=I.cutCanvas(s.src,s.ai);s.img=P.trim?I.trim(c):c}else if(!s.samples.length){s.img=s.src}else{const w=s.src.width,hh=s.src.height,d=s.src.getContext('2d').getImageData(0,0,w,hh).data,
+    if(s.mode==='ai'&&s.ai){const c=I.cutCanvas(s.src,s.ai);s.img=P.trim?I.trim(c):c}else if(!s.samples.length){s.img=s.src}else{const w=s.src.width,hh=s.src.height,d=s.src.getContext('2d').getImageData(0,0,w,hh).data,
       c=I.cutCanvas(s.src,I.key(d,w,hh,s.samples,{tol:+$('tl').value,mode:$('md').value,erode:+$('er').value,feather:+$('fe').value}));s.img=P.trim?I.trim(c):c}
     draw()})}
   [['tl','tv'],['er','ev'],['fe','fv']].forEach(([a,b])=>$(a).addEventListener('input',e=>{$(b).textContent=e.target.value;recut()}));$('md').onchange=recut;
@@ -147,7 +149,7 @@ function mount(id){
       v[f.k]=t;const el=ctl.querySelector(`[data-f="${f.k}"]`);if(el)el.value=t;n++});
     (P.opts||[]).forEach(op=>{if(op.type!=='check'&&op.items.includes(o[op.k])){v[op.k]=o[op.k];optR[op.k]();n++}});
     const ti=P.themes.findIndex(t=>String(o.theme||'').toLowerCase()===t.n.toLowerCase());if(ti>=0){th=P.themes[ti];thB.forEach((b,i)=>b.classList.toggle('on',i===ti))}
-    rows();draw();UI.toast(n?`${n} isian terisi ✓ — periksa dan ubah sesuai selera`:'Tidak ada kunci yang cocok di jawaban AI',n?'ok':'warn')};
+    rows();draw();if(n&&modeTabs)modeTabs.set('m');UI.toast(n?`${n} isian terisi ✓ — periksa dan ubah di tab Isi manual`:'Tidak ada kunci yang cocok di jawaban AI',n?'ok':'warn')};
   }
   /* ---------- unduh ---------- */
   function out(type,ext,q){exporting=true;render();cv.toBlob(b=>{exporting=false;render();if(!b){UI.toast('Gagal membuat gambar','err');return}I.save(b,`${id}-${Date.now().toString(36)}.${ext}`);UI.toast('Diunduh ✓','ok')},type,q)}

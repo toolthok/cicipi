@@ -130,6 +130,14 @@ const UI={
   }
 };
 
+/* ===== Tabs: pisahkan jalur (mis. Manual vs AI) ===== */
+function tabs(bar,items,panes,onChange,initial){
+  const btns={};let cur;bar.classList.add('seg','tabs');bar.innerHTML='';
+  const set=(id,silent)=>{cur=id;Object.entries(btns).forEach(([k,b])=>b.classList.toggle('on',k===id));
+    Object.entries(panes).forEach(([k,p])=>p&&p.classList.toggle('hidden',k!==id));if(!silent&&onChange)onChange(id)};
+  items.forEach(([id,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>set(id);btns[id]=b;bar.appendChild(b)});
+  set(initial||items[0][0],true);return{set,get:()=>cur};
+}
 /* ===== Export ===== */
-window.CISIPI={Store,Assets,UI,uid,esc,fmtSize,$,clamp};
+window.CISIPI={Store,Assets,UI,uid,esc,fmtSize,$,clamp,tabs};
 })();

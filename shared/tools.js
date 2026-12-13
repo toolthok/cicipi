@@ -7,13 +7,16 @@
    featured  : true = kartu besar                                              */
 window.CISIPI_TOOLS={
   site:{name:'CISIPI',tagline:'Content Creator Platform'},
-  categories:{design:'🎨 Design',text:'✍️ AI Text',image:'🖼️ Image',planning:'📅 Planning',video:'🎬 Video'},
+  categories:{video:'🎞️ Video',design:'🎨 Design',text:'✍️ AI Text',image:'🖼️ Image',planning:'📅 Planning'},
   tools:[
+    {id:'motion-teks',name:'Video Teks Animasi',icon:'🎞️',cat:'video',status:'live',ai:'chat',visibility:'public',path:'tools/motion-teks/index.html',
+     desc:'Naskah singkat jadi video teks animasi untuk Reels dan TikTok: 6 style, efek suara, rekam dan unduh langsung di browser.',
+     tags:['Video','Reels','Teks animasi','SFX']},
     {id:'pinstudio',name:'PinStudio',icon:'📌',cat:'design',status:'live',ai:false,featured:true,visibility:'public',path:'tools/pinstudio/index.html',
      desc:'Pinterest affiliate pin maker dengan 50+ template, 12 tema warna, canvas editor lengkap, background remover, dan integrasi Amazon Associates. Buat pin profesional dalam hitungan menit.',
      tags:['Pinterest','Affiliate','Template','Canvas']},
     {id:'bg-remover',name:'BG Remover',icon:'✂️',cat:'image',status:'live',ai:'local',visibility:'public',path:'tools/bg-remover/index.html',
-     desc:'Pipet warna langsung di gambar (dengan kaca pembesar), kuas manual, hasil transparan atau warna latar.',
+     desc:'Hapus latar foto dengan Chroma Key (ketuk warna latar), lewat chat AI, atau AI di browser. Ada undo/redo, zoom, kuas, dan hasil PNG transparan.',
      tags:['Transparan','Pipet','Kuas']},
     {id:'image-resizer',name:'Image Resizer',icon:'📐',cat:'image',status:'live',ai:false,visibility:'public',path:'tools/image-resizer/index.html',
      desc:'Resize 1 foto ke semua ukuran platform: Pinterest, IG, TikTok, YouTube. Download ZIP.',
@@ -71,9 +74,6 @@ window.CISIPI_TOOLS={
      desc:"Tambah watermark teks ke foto produk atau karya: pojok, tengah, atau ubin miring. Ukuran foto tetap.",
      tags:["Watermark","Proteksi","Logo"]},
     /* STUDIO:END */
-    {id:'video-motion',name:'Video Motion Prompt',icon:'🎬',cat:'video',status:'live',ai:'chat',visibility:'public',path:'tools/video-motion/index.html',
-     desc:'Fitur video pertama: klik-klik pilih sumber (YouTube, voice-over, klip sendiri), isi naskah, pilih dari 30+ gaya, lalu salin prompt lengkap untuk AI.',
-     tags:['Video','Motion','Prompt','30+ gaya']},
     {id:'palette-gen',name:'Palette Gen',icon:'🌈',cat:'design',status:'live',ai:false,visibility:'public',path:'tools/palette-gen/index.html',
      desc:'Ambil palet dari foto atau buat harmoni warna. Export CSS, HEX, RGB, JSON.',
      tags:['Color','Palette']},

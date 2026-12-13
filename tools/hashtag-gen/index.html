@@ -26,13 +26,13 @@
       <button class="btn block mt" id="gen">⚡ Generate</button>
     </div>
     <div>
-      <div class="card"><h2>Hasil <span class="muted small" id="cnt"></span></h2>
+      <div id="tabBar"></div><div class="card" id="pRes"><h2>Hasil <span class="muted small" id="cnt"></span></h2>
         <p class="hint" style="margin:-6px 0 10px">Ketuk tag untuk mematikan/menyalakan. Saran jumlah menyesuaikan platform.</p>
         <div class="chips" id="out"></div>
         <div class="outbox mt" id="txt"></div>
         <div class="row mt"><button class="btn" id="cpAll">📋 Salin</button><button class="btn secondary" id="shuf">🎲 Acak ulang</button></div>
       </div>
-      <div class="card"><h2>Prompt untuk AI</h2><div class="outbox" id="prompt"></div><button class="btn secondary block mt" id="cpP">📋 Salin prompt</button>
+      <div class="card hidden" id="pAI"><h2>Prompt untuk AI</h2><div class="outbox" id="prompt"></div><button class="btn secondary block mt" id="cpP">📋 Salin prompt</button>
         <div class="chips mt"><a class="chip" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="chip" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="chip" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a></div>
         <label>Jawaban AI (tempel di sini)</label><textarea id="ans" style="min-height:70px" placeholder="#tag1 #tag2 #tag3 …"></textarea>
         <button class="btn block mt" id="useAns">✨ Pakai hashtag dari AI</button></div>
@@ -69,8 +69,9 @@ function show(){
 const cp=async s=>{try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}UI.toast('Disalin ✓','ok')};
 $('gen').onclick=()=>{if(!$('kw').value.trim()){UI.toast('Isi topik dulu','warn');return}gen()};
 $('useAns').onclick=()=>{const m=$('ans').value.match(/#[\p{L}\p{N}_]+/gu)||[],u=[...new Set(m.map(x=>x.toLowerCase()))].slice(0,40);
-  if(!u.length){UI.toast('Tidak ada hashtag di jawaban','warn');return}tags=u.map(t=>({t,on:true}));show();UI.toast(u.length+' hashtag dimuat — matikan yang tidak cocok','ok')};
+  if(!u.length){UI.toast('Tidak ada hashtag di jawaban','warn');return}tags=u.map(t=>({t,on:true}));show();hTabs.set('g');UI.toast(u.length+' hashtag dimuat — matikan yang tidak cocok','ok')};
 $('shuf').onclick=gen;$('cpAll').onclick=()=>cp($('txt').textContent);$('cpP').onclick=()=>cp($('prompt').textContent);
+const hTabs=window.CISIPI.tabs($('tabBar'),[['g','⚡ Generator'],['a','✨ Dengan AI']],{g:$('pRes'),a:$('pAI')},null,'g');
 mk('niche',Object.keys(NICHE),()=>nic,v=>nic=v);mk('plat',Object.keys(PL),()=>plat,v=>plat=v);show();
 </script>
 </body>

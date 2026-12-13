@@ -112,15 +112,14 @@ document.head.appendChild(wcss);
 const CHROMA='Ganti latar belakang foto ini menjadi warna hijau polos (#00FF00) yang rata, tanpa bayangan dan tanpa gradasi. Jangan mengubah orang/objeknya sama sekali (bentuk, warna, tepi rambut). Hasilkan gambar dengan ukuran dan posisi objek yang sama.';
 I.aiWidget=o=>{const w=document.createElement('div');w.className='aiw';
   w.innerHTML='<b>🤖 Hapus otomatis (AI di browser)</b><select>'+Object.entries(I.AI.models).map(([k,m])=>`<option value="${k}">${m.label}</option>`).join('')+'</select>'+
-   '<div class="row"><button class="btn small" data-a="run">🤖 Jalankan</button><button class="btn small ghost hidden" data-a="clr">↺ Kembali ke manual</button></div><div class="st"></div>'+
+   '<div class="row"><button class="btn small" data-a="run">🤖 Jalankan</button></div><div class="st"></div>'+
    '<details><summary>Alternatif: lewat chat AI</summary><p>Minta chat AI yang bisa edit gambar mengganti latar jadi hijau polos. Unduh hasilnya, pilih lagi sebagai foto di tool ini, lalu ketuk warna hijau dengan pipet — hasilnya bersih.</p><textarea readonly></textarea><button class="btn small secondary" data-a="cp">📋 Salin prompt</button></details>';
-  const st=w.querySelector('.st'),sel=w.querySelector('select'),run=w.querySelector('[data-a=run]'),clr=w.querySelector('[data-a=clr]'),ta=w.querySelector('textarea');ta.value=CHROMA;
+  const st=w.querySelector('.st'),sel=w.querySelector('select'),run=w.querySelector('[data-a=run]'),ta=w.querySelector('textarea');ta.value=CHROMA;
   run.onclick=async()=>{const src=o.getSrc();if(!src){st.textContent='Pilih foto dulu.';return}const k=sel.value,m=I.AI.models[k];
     if(m.mb>100&&!confirm(`Model ini ±${m.mb} MB. Diunduh sekali, lalu disimpan di browser. Pakai Wi-Fi bila bisa. Lanjut?`))return;
-    run.disabled=true;try{const a=await I.aiMask(src,k,t=>st.textContent=t);o.onMask(a);clr.classList.remove('hidden');st.textContent='Selesai ✓ — hasil bisa dirapikan dengan atur latar/posisi.'}
+    run.disabled=true;try{const a=await I.aiMask(src,k,t=>st.textContent=t);o.onMask(a);st.textContent='Selesai ✓ — hasil bisa dirapikan dengan atur latar/posisi.'}
     catch(e){console.error(e);st.textContent='Gagal menjalankan AI ('+(e&&e.message||e)+'). Butuh internet saat pertama kali. Pakai pipet manual atau alternatif chat AI.'}finally{run.disabled=false}};
-  clr.onclick=()=>{o.onClear();clr.classList.add('hidden');st.textContent='Kembali ke mode manual (pipet).'};
   w.querySelector('[data-a=cp]').onclick=async()=>{try{await navigator.clipboard.writeText(CHROMA);}catch(e){ta.select();document.execCommand('copy')}st.textContent='Prompt disalin ✓'};
-  w.reset=()=>{clr.classList.add('hidden');st.textContent=''};return w};
+  w.reset=()=>{st.textContent=''};return w};
 window.CISIPI=window.CISIPI||{};window.CISIPI.img=I;
 })();

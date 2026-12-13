@@ -34,10 +34,10 @@ label.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padd
   <div id="ed" class="hidden">
     <div class="two-col">
       <div>
-        <div class="card tight"><div class="step">1 · Hapus latar</div><div id="aiSlot"></div>
+        <div class="card tight"><div class="step">1 · Hapus latar</div><div id="rmBar"></div><div id="aiSlot" class="hidden"></div><div id="rmMan">
           <div class="stage"><div id="pickWrap"><canvas id="pickCv"></canvas></div></div>
           <p class="hint">Atau ketuk bagian latar (manual). Di HP: geser untuk membidik, lepas untuk mengambil. Bisa ketuk beberapa titik kalau latar tidak rata.</p>
-          <div class="chips mt" id="samples"></div></div>
+          <div class="chips mt" id="samples"></div></div></div>
         <div class="card tight"><div class="step">2 · Atur posisi wajah</div>
           <div class="stage"><div id="fWrap"><canvas id="frame"></canvas><div id="guide"></div></div></div>
           <p class="hint">Geser foto untuk memindah, cubit (atau slider) untuk zoom.</p></div>
@@ -45,11 +45,11 @@ label.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padd
       <div class="card">
         <div class="step">Ukuran</div><div class="chips" id="sizes"></div>
         <div class="step mt">Warna latar baru</div><div class="chips" id="colors"></div>
-        <div class="step mt">Hapus latar</div>
+        <div id="manCtl"><div class="step mt">Hapus latar (manual)</div>
         <label>Toleransi: <span id="tolV">20</span></label><input type="range" id="tol" min="1" max="100" value="20">
         <label>Mode</label><select id="mode"><option value="edge">Dari tepi foto</option><option value="connected">Area menyambung dari titik</option><option value="all">Semua yang cocok</option></select>
         <label>Kikis tepi: <span id="erV">1</span>px</label><input type="range" id="er" min="0" max="6" value="1">
-        <label>Halus tepi: <span id="feV">1</span>px</label><input type="range" id="fe" min="0" max="5" value="1">
+        <label>Halus tepi: <span id="feV">1</span>px</label><input type="range" id="fe" min="0" max="5" value="1"></div>
         <div class="step mt">Posisi</div>
         <label>Zoom: <span id="zV">100</span>%</label><input type="range" id="zoom" min="40" max="300" value="100">
         <label><input type="checkbox" id="gd" checked> Tampilkan pemandu wajah</label>
@@ -74,7 +74,8 @@ const PAPER={'4r':[1181,1772],a4:[2480,3508]};
 const S={src:null,cut:null,samples:[],size:'3×4 cm',bg:'#d90000',zoom:1,ox:0,oy:0,picker:null,raf:0};
 const fr=$('frame'),fx=fr.getContext('2d');
 
-const aiw=I.aiWidget({getSrc:()=>S.src,onMask:a=>{S.ai=a;recut()},onClear:()=>{S.ai=null;recut()}});$('aiSlot').appendChild(aiw);
+const aiw=I.aiWidget({getSrc:()=>S.src,onMask:a=>{S.ai=a;S.mode='ai';recut()}});$('aiSlot').appendChild(aiw);
+S.mode='manual';const rmTabs=window.CISIPI.tabs($('rmBar'),[['m','🎯 Pipet (manual)'],['a','🤖 AI']],{m:$('rmMan'),a:$('aiSlot')},id=>{S.mode=id==='a'?'ai':'manual';$('manCtl').classList.toggle('hidden',id==='a');if(S.src)recut()},'m');
 const drop=$('drop');drop.onclick=()=>$('file').click();
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files[0])};
@@ -91,7 +92,7 @@ async function load(f){
 }
 /* ---- hapus latar ---- */
 function recut(){if(S.raf)return;S.raf=requestAnimationFrame(()=>{S.raf=0;
-  if(S.ai){S.cut=I.cutCanvas(S.src,S.ai)}else if(!S.samples.length){S.cut=S.src}else{const w=S.src.width,h=S.src.height,d=S.src.getContext('2d').getImageData(0,0,w,h).data;
+  if(S.mode==='ai'&&S.ai){S.cut=I.cutCanvas(S.src,S.ai)}else if(!S.samples.length){S.cut=S.src}else{const w=S.src.width,h=S.src.height,d=S.src.getContext('2d').getImageData(0,0,w,h).data;
     S.cut=I.cutCanvas(S.src,I.key(d,w,h,S.samples,{tol:+$('tol').value,mode:$('mode').value,erode:+$('er').value,feather:+$('fe').value}))}
   draw()})}
 function chips(){const b=$('samples');b.innerHTML='';

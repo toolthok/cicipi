@@ -30,10 +30,10 @@
   <div id="ed" class="hidden">
     <div class="two-col">
       <div>
-        <div class="card tight" id="pickCard"><div class="step">1 · Hapus latar</div><div id="aiSlot"></div>
+        <div class="card tight" id="pickCard"><div class="step">1 · Hapus latar</div><div id="rmBar"></div><div id="aiSlot" class="hidden"></div><div id="rmMan">
           <div class="stage"><div id="pickWrap"><canvas id="pickCv"></canvas></div></div>
           <p class="hint">Di HP: geser untuk membidik, lepas untuk mengambil warna.</p>
-          <div class="chips mt" id="samples"></div></div>
+          <div class="chips mt" id="samples"></div></div></div>
         <div class="card tight"><div class="step">2 · Hasil stiker (512×512)</div>
           <div class="stage" id="stage"><canvas id="out" width="512" height="512"></canvas></div>
           <div class="seg mt" id="pv"><button data-v="" class="on">Kotak-kotak</button><button data-v="dark">Gelap</button><button data-v="light">Terang</button></div>
@@ -68,7 +68,9 @@
 <script>
 const{UI,$}=window.CISIPI,I=window.CISIPI.img;
 const S={src:null,obj:null,samples:[],oc:'#ffffff',picker:null,raf:0},out=$('out'),ox=out.getContext('2d'),T=512;
-const aiw=I.aiWidget({getSrc:()=>S.src,onMask:a=>{S.ai=a;recut()},onClear:()=>{S.ai=null;recut()}});$('aiSlot').appendChild(aiw);
+const aiw=I.aiWidget({getSrc:()=>S.src,onMask:a=>{S.ai=a;S.mode='ai';recut()}});$('aiSlot').appendChild(aiw);
+S.mode='manual';const applyRm=()=>$('rm').classList.toggle('hidden',$('trans').checked||S.mode==='ai');
+const rmTabs=window.CISIPI.tabs($('rmBar'),[['m','🎯 Pipet (manual)'],['a','🤖 AI']],{m:$('rmMan'),a:$('aiSlot')},id=>{S.mode=id==='a'?'ai':'manual';applyRm();if(S.src)recut()},'m');
 const drop=$('drop');drop.onclick=()=>$('file').click();
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files[0])};
@@ -88,7 +90,7 @@ function chips(){const b=$('samples');b.innerHTML='';
   if(S.picker)S.picker.setSamples(S.samples)}
 function recut(){if(S.raf)return;S.raf=requestAnimationFrame(()=>{S.raf=0;
   const w=S.src.width,h=S.src.height;let a=null;
-  if(S.ai&&!$('trans').checked){a=S.ai}else if(!$('trans').checked&&S.samples.length){const d=S.src.getContext('2d').getImageData(0,0,w,h).data;
+  if(S.mode==='ai'&&S.ai&&!$('trans').checked){a=S.ai}else if(!$('trans').checked&&S.samples.length){const d=S.src.getContext('2d').getImageData(0,0,w,h).data;
     a=I.key(d,w,h,S.samples,{tol:+$('tol').value,mode:$('mode').value,erode:+$('er').value,feather:+$('fe').value})}
   S.obj=(a||$('trans').checked)?I.trim(I.cutCanvas(S.src,a)):I.cutCanvas(S.src,null);render()})}
 /* ---- render stiker ---- */
@@ -116,7 +118,7 @@ async function webp(){for(const q of [.92,.82,.72,.6,.48,.36,.25]){const b=await
 [['tol','tolV'],['er','erV'],['fe','feV']].forEach(([a,b])=>$(a).addEventListener('input',e=>{$(b).textContent=e.target.value;recut()}));
 [['ow','owV'],['pd','pdV'],['ts','tsV']].forEach(([a,b])=>$(a).addEventListener('input',e=>{$(b).textContent=e.target.value;render()}));
 ['mode'].forEach(i=>$(i).onchange=recut);['sh','tx','tp'].forEach(i=>$(i).addEventListener('input',render));
-$('trans').onchange=()=>{$('rm').classList.toggle('hidden',$('trans').checked);$('pickCard').classList.toggle('hidden',$('trans').checked);recut()};
+$('trans').onchange=()=>{applyRm();$('pickCard').classList.toggle('hidden',$('trans').checked);recut()};
 $('pv').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('pv').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('stage').className='stage '+b.dataset.v;$('stage').classList.toggle('checker',!b.dataset.v)};
 $('stage').classList.add('checker');
 const OC=['#ffffff','#000000','#f15bb5','#f9a825','#3ddc84','#5b8def'];

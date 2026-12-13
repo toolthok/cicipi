@@ -6,8 +6,9 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 
 | Tool | Status | Link |
 |------|--------|------|
+| 🎞️ Video Teks Animasi | ✅ Live | [Buka](tools/motion-teks/index.html) |
 | 📌 PinStudio | ✅ Live | [Buka](tools/pinstudio/index.html) |
-| ✂️ BG Remover | ✅ Live | [Buka](tools/bg-remover/index.html) |
+| ✂️ BG Remover | ✅ Live (Chroma Key + AI) | [Buka](tools/bg-remover/index.html) |
 | 📐 Image Resizer | ✅ Live | [Buka](tools/image-resizer/index.html) |
 | ✍️ Caption Writer | ✅ Live | [Buka](tools/caption-writer/index.html) |
 | #️⃣ Hashtag Generator | ✅ Live | [Buka](tools/hashtag-gen/index.html) |
@@ -28,7 +29,6 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 | 🇮🇩 Twibbon Maker | ✅ Live | [Buka](tools/twibbon/index.html) |
 | © Watermark Foto | ✅ Live | [Buka](tools/watermark/index.html) |
 | 📅 Content Calendar | ✅ Live | [Buka](tools/content-calendar/index.html) |
-| 🎬 Video Motion Prompt | ✅ Live | [Buka](tools/video-motion/index.html) |
 | 📈 Trend Finder | 🕐 Coming soon | — |
 | ▦ QR Generator | 🕐 Coming soon | — |
 
@@ -36,6 +36,10 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 Tool berbasis kanvas dibuat dari **preset** di `shared/studio-presets.js` (ukuran, tema, isian, fungsi `draw`).
 Setelah menambah/mengubah preset, jalankan `node scripts/gen-studio.js` — halaman `tools/<id>/index.html`
 dan daftar di `shared/tools.js` dibuat otomatis. Tool khusus (BG Remover, Pas Foto, Sticker WA, dll) tetap ditulis manual.
+
+## Aturan UI: AI dan non-AI dipisah jadi tab
+Kalau sebuah tool punya dua jalur (manual vs AI), jangan digabung dalam satu form. Pakai `CISIPI.tabs(...)` (shared/core.js):
+satu tab untuk manual, satu tab untuk AI. Tab AI menjalankan alur salin-prompt → tempel-jawaban, atau AI di browser (hapus latar).
 
 ## Struktur
 
@@ -45,6 +49,7 @@ cicipi/
 ├── assets/logo.png
 ├── shared/                 ← core.js, design-system.css, tools.js (daftar tool), imgtools.js (pipet + hapus latar), studio.js + studio-presets.js (mesin kanvas)
 └── tools/
+    ├── motion-teks/        ← video teks animasi (shared/motion.js)
     ├── pinstudio/
     ├── bg-remover/
     ├── image-resizer/
