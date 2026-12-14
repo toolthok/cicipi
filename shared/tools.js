@@ -7,8 +7,11 @@
    featured  : true = kartu besar                                              */
 window.CISIPI_TOOLS={
   site:{name:'CISIPI',tagline:'Content Creator Platform'},
-  categories:{video:'🎞️ Video',design:'🎨 Design',text:'✍️ AI Text',image:'🖼️ Image',planning:'📅 Planning'},
+  categories:{video:'🎞️ Video',audio:'🎧 Audio',design:'🎨 Design',text:'✍️ AI Text',image:'🖼️ Image',planning:'📅 Planning'},
   tools:[
+    {id:'video-ke-audio',name:'Video ke MP3 / WAV',icon:'🎧',cat:'audio',status:'live',ai:false,visibility:'public',path:'tools/video-ke-audio/index.html',
+     desc:'Ambil suara dari video (MP4, MOV, WebM) jadi MP3 atau WAV. Potong bagian, samakan volume, pilih kualitas. File tidak diunggah.',
+     tags:['MP3','WAV','Ekstrak suara']},
     {id:'motion-teks',name:'Video Teks Animasi',icon:'🎞️',cat:'video',status:'live',ai:'chat',visibility:'public',path:'tools/motion-teks/index.html',
      desc:'Naskah singkat jadi video teks animasi untuk Reels dan TikTok: 6 style, efek suara, rekam dan unduh langsung di browser.',
      tags:['Video','Reels','Teks animasi','SFX']},

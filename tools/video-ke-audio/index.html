@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Video ke MP3 / WAV — CISIPi</title>
+<meta name="description" content="Ambil suara dari video (MP4, MOV, WebM) jadi MP3 atau WAV. Potong bagian, naikkan volume, pilih kualitas. Gratis, diproses di browser, file tidak diunggah.">
+<meta property="og:title" content="Video ke MP3 / WAV — CISIPi">
+<meta property="og:description" content="Ambil suara dari video jadi MP3 atau WAV langsung di browser.">
+<meta property="og:image" content="../../assets/logo.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.step{font:700 12px var(--font-head);color:var(--brand2);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px}
+#wf{width:100%;height:120px;display:block;border-radius:10px;background:var(--bg)}
+.times{display:flex;justify-content:space-between;font:700 12px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}
+.times b{color:var(--text)}
+.bar{height:8px;background:var(--bg);border-radius:8px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .15s}
+audio{width:100%;margin-top:8px}
+.est{font-size:13px;color:var(--muted);margin-top:8px}.est b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">🎧 Video ke MP3 / WAV</div><div style="width:80px"></div></div>
+<main class="tool-main">
+  <div id="drop" class="dropzone"><div class="ic">🎬</div><b>Pilih video atau audio</b><p>MP4, MOV, WebM, M4A, MP3, WAV — suara diambil di perangkatmu, file tidak diunggah</p><input type="file" id="file" accept="video/*,audio/*,.mp4,.mov,.m4a,.mkv,.webm"></div>
+  <div id="ed" class="hidden"><div class="two-col">
+    <div class="card">
+      <div class="row between"><b id="fname" style="font-size:14px;word-break:break-all"></b><button class="btn small ghost" id="again">Ganti file</button></div>
+      <canvas id="wf" width="1000" height="120"></canvas>
+      <div class="times"><span>Mulai <b id="tS">0:00.0</b></span><span>Durasi <b id="tD">0:00.0</b></span><span>Selesai <b id="tE">0:00.0</b></span></div>
+      <label>Mulai potong</label><input type="range" id="st" min="0" max="1000" value="0">
+      <label>Selesai potong</label><input type="range" id="en" min="0" max="1000" value="1000">
+      <div class="row mt"><button class="btn secondary" id="pv">▶ Dengarkan bagian ini</button><button class="btn ghost" id="rs">Reset potongan</button></div>
+    </div>
+    <div class="card">
+      <div class="step" style="margin-top:0">Format</div>
+      <div class="seg" id="fm"><button data-v="mp3" class="on">MP3</button><button data-v="wav">WAV</button></div>
+      <div id="mp3Box"><div class="step">Kualitas MP3</div><div class="chips" id="kb"></div></div>
+      <div class="step">Saluran suara</div><div class="seg" id="ch"><button data-v="stereo" class="on">Stereo</button><button data-v="mono">Mono</button></div>
+      <div class="step">Sample rate</div><div class="chips" id="sr"></div><p class="hint">Untuk suara orang bicara, 22.05 kHz atau 16 kHz sudah cukup dan file jauh lebih kecil.</p>
+      <div class="step">Perbaikan</div>
+      <label><input type="checkbox" id="nm"> Samakan volume (naikkan sampai batas aman)</label>
+      <label><input type="checkbox" id="fd"> Fade in/out halus (0,3 detik)</label>
+      <div class="est" id="est"></div>
+      <button class="btn block mt" id="go">🎧 Konversi</button>
+      <div class="bar hidden" id="bar"><i id="bari"></i></div><p class="hint" id="msg"></p>
+      <div id="res" class="hidden"><audio id="au" controls></audio><button class="btn block mt" id="dl">⬇️ Unduh</button></div>
+    </div>
+  </div></div>
+</main>
+<script src="../../shared/core.js"></script>
+<script>
+const{UI,$}=window.CISIPI;
+const LAME=['../../shared/vendor/lame.min.js','https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js','https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.all.js'],MP3_RATES=[8000,11025,12000,16000,22050,24000,32000,44100,48000];
+const S={buf:null,name:'audio',dur:0,st:0,en:0,fmt:'mp3',kbps:128,ch:'stereo',sr:'asli',ac:null,play:null,url:null,out:null,busy:false,peaks:null};
+const fmtT=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=(t%60).toFixed(1);return m+':'+(s<10?'0':'')+s};
+const AC=()=>{if(!S.ac)S.ac=new (window.AudioContext||window.webkitAudioContext)();if(S.ac.state==='suspended')S.ac.resume();return S.ac};
+/* ---------- file ---------- */
+const drop=$('drop');drop.onclick=()=>$('file').click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])};
+$('file').onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.value=''};
+$('again').onclick=()=>{stopPlay();drop.classList.remove('hidden');$('ed').classList.add('hidden')};
+async function load(f){
+  const mb=f.size/1048576,small=innerWidth<900;
+  if(mb>(small?200:600)&&!confirm(`File ${mb.toFixed(0)} MB cukup besar dan bisa gagal diproses${small?' di HP':''}. Coba tetap lanjut?`))return;
+  UI.toast('Membaca suara dari file…','info');
+  try{const ac=AC(),arr=await f.arrayBuffer();S.buf=await ac.decodeAudioData(arr)}
+  catch(e){console.error(e);UI.toast('Browser tidak bisa membaca suara dari file ini. Coba Chrome terbaru, atau ubah videonya ke MP4 (H.264/AAC).','err');return}
+  S.name=f.name.replace(/\.[^.]+$/,'')||'audio';S.ext=(f.name.match(/\.([^.]+)$/)||[])[1]?.toLowerCase()||'';S.dur=S.buf.duration;S.st=0;S.en=S.dur;S.ch=S.buf.numberOfChannels>1?'stereo':'mono';
+  $('fname').textContent=f.name;drop.classList.add('hidden');$('ed').classList.remove('hidden');$('st').value=0;$('en').value=1000;
+  $('res').classList.add('hidden');$('msg').textContent='';wave();ui();
+}
+function wave(){const c=S.buf.getChannelData(0),W=1000,n=c.length,step=Math.max(1,Math.floor(n/W)),pk=new Float32Array(W*2);
+  for(let x=0;x<W;x++){let mn=1,mx=-1;const a=x*step,b=Math.min(n,a+step);for(let i=a;i<b;i+=Math.max(1,(b-a)>>6)){const v=c[i];if(v<mn)mn=v;if(v>mx)mx=v}pk[x*2]=mn;pk[x*2+1]=mx}S.peaks=pk;drawWave()}
+function drawWave(){const cv=$('wf'),x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);const a=S.st/S.dur*W,b=S.en/S.dur*W;
+  x.fillStyle='rgba(241,91,181,.14)';x.fillRect(a,0,b-a,H);
+  for(let i=0;i<W;i++){const inside=i>=a&&i<=b;x.fillStyle=inside?'#f15bb5':'rgba(160,160,180,.45)';const mn=S.peaks[i*2],mx=S.peaks[i*2+1];x.fillRect(i,H/2-mx*H/2*.95,1,Math.max(1,(mx-mn)*H/2*.95))}
+  x.fillStyle='#fff';x.fillRect(a,0,2,H);x.fillRect(b-2,0,2,H)}
+/* ---------- potong ---------- */
+const sync=()=>{let a=$('st').value/1000*S.dur,b=$('en').value/1000*S.dur;S.st=a;S.en=b;$('tS').textContent=fmtT(a);$('tE').textContent=fmtT(b);$('tD').textContent=fmtT(b-a);drawWave();est()};
+$('st').oninput=()=>{if(+$('st').value>+$('en').value-5)$('st').value=+$('en').value-5;stopPlay();sync()};
+$('en').oninput=()=>{if(+$('en').value<+$('st').value+5)$('en').value=+$('st').value+5;stopPlay();sync()};
+$('rs').onclick=()=>{$('st').value=0;$('en').value=1000;stopPlay();sync()};
+function stopPlay(){if(S.play){try{S.play.onended=null;S.play.stop()}catch(e){}S.play=null}$('pv').textContent='▶ Dengarkan bagian ini'}
+$('pv').onclick=()=>{if(S.play){stopPlay();return}const ac=AC(),s=ac.createBufferSource();s.buffer=S.buf;s.connect(ac.destination);s.start(0,S.st,S.en-S.st);S.play=s;$('pv').textContent='⏹ Berhenti';s.onended=()=>{S.play=null;$('pv').textContent='▶ Dengarkan bagian ini'}};
+/* ---------- opsi ---------- */
+const seg=(id,key,cb)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb&&cb();est()};
+seg('fm','fmt',()=>ui());seg('ch','ch');
+const chips=(box,items,get,set)=>{$(box).innerHTML='';items.forEach(([v,l])=>{const c=document.createElement('span');c.className='chip'+(get()===v?' on':'');c.textContent=l;c.onclick=()=>{set(v);chips(box,items,get,set);est()};$(box).appendChild(c)})};
+function ui(){chips('kb',[[64,'64 kbps (kecil)'],[128,'128 kbps'],[192,'192 kbps'],[320,'320 kbps (terbaik)']],()=>S.kbps,v=>S.kbps=v);
+  chips('sr',[['asli','Asli'],[44100,'44.1 kHz'],[22050,'22.05 kHz (suara)'],[16000,'16 kHz (suara, hemat)']],()=>S.sr,v=>S.sr=v);
+  $('mp3Box').classList.toggle('hidden',S.fmt!=='mp3');$('fm').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.fmt));
+  const mono=S.buf.numberOfChannels<2;$('ch').querySelector('[data-v=stereo]').disabled=mono;if(mono)S.ch='mono';$('ch').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.ch));sync()}
+function outRate(){let r=S.sr==='asli'?Math.round(S.buf.sampleRate):S.sr;if(S.fmt==='mp3'&&!MP3_RATES.includes(r))r=44100;return r}
+function est(){if(!S.buf)return;const d=S.en-S.st,ch=S.ch==='mono'||S.buf.numberOfChannels<2?1:2,sr=outRate(),bytes=S.fmt==='wav'?d*sr*ch*2+44:d*S.kbps*125;
+  $('est').innerHTML=`Perkiraan ukuran: <b>${bytes>1048576?(bytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(bytes/1024))+' KB'}</b> · ${S.fmt.toUpperCase()} · ${ch===1?'mono':'stereo'} · ${+(sr/1000).toFixed(2)} kHz`}
+['nm','fd'].forEach(i=>$(i).onchange=est);
+/* ---------- proses ---------- */
+const tick=()=>new Promise(r=>setTimeout(r,0));
+function prog(p,t){$('bar').classList.remove('hidden');$('bari').style.width=Math.round(p*100)+'%';if(t)$('msg').textContent=t}
+async function prepare(){const b=S.buf,sr0=b.sampleRate,s=Math.floor(S.st*sr0),e=Math.min(b.length,Math.ceil(S.en*sr0)),n=b.numberOfChannels,raw=[];
+  for(let c=0;c<n;c++)raw.push(b.getChannelData(c).subarray(s,e));
+  let chs;if(S.ch==='mono'||n<2){if(n<2)chs=[raw[0]];else{const m=new Float32Array(raw[0].length);for(const c of raw)for(let i=0;i<m.length;i++)m[i]+=c[i];for(let i=0;i<m.length;i++)m[i]/=n;chs=[m]}}else chs=[raw[0],raw[1]];
+  const sr=outRate();
+  if(sr!==Math.round(sr0)){const ab=new AudioBuffer({length:chs[0].length,numberOfChannels:chs.length,sampleRate:sr0});chs.forEach((c,i)=>ab.copyToChannel(c,i));
+    const off=new OfflineAudioContext(chs.length,Math.max(1,Math.round(chs[0].length*sr/sr0)),sr),src=off.createBufferSource();src.buffer=ab;src.connect(off.destination);src.start();const r=await off.startRendering();chs=chs.map((_,i)=>r.getChannelData(i).slice())}
+  else chs=chs.map(c=>c.slice());
+  if($('nm').checked){let pk=0;for(const c of chs)for(let i=0;i<c.length;i++){const v=Math.abs(c[i]);if(v>pk)pk=v}if(pk>0){const g=.97/pk;for(const c of chs)for(let i=0;i<c.length;i++)c[i]*=g}}
+  if($('fd').checked){const f=Math.min(chs[0].length>>1,Math.round(.3*sr));for(const c of chs)for(let i=0;i<f;i++){const k=i/f;c[i]*=k;c[c.length-1-i]*=k}}
+  return{chs,sr}}
+const toI16=a=>{const o=new Int16Array(a.length);for(let i=0;i<a.length;i++){const v=Math.max(-1,Math.min(1,a[i]));o[i]=v<0?v*32768:v*32767}return o};
+function wav(i16s,sr){const ch=i16s.length,len=i16s[0].length,data=len*ch*2,h=new DataView(new ArrayBuffer(44)),w=(o,s)=>[...s].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');h.setUint32(4,36+data,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,ch,true);h.setUint32(24,sr,true);h.setUint32(28,sr*ch*2,true);h.setUint16(32,ch*2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,data,true);
+  const parts=[h.buffer],B=1<<16;for(let i=0;i<len;i+=B){const n=Math.min(B,len-i),blk=new Int16Array(n*ch);for(let k=0;k<n;k++)for(let c=0;c<ch;c++)blk[k*ch+c]=i16s[c][i+k];parts.push(blk)}
+  return new Blob(parts,{type:'audio/wav'})}
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('gagal '+u))};document.head.appendChild(s)})}
+async function loadLame(){if(window.lamejs)return;for(const u of LAME){try{await loadScript(u);if(window.lamejs)return}catch(e){}}throw new Error('lame')}
+async function mp3(i16s,sr,kbps){await loadLame();const ch=i16s.length,enc=new lamejs.Mp3Encoder(ch,sr,kbps),parts=[],B=1152*10,L=i16s[0],R=i16s[1],n=L.length;
+  for(let i=0,k=0;i<n;i+=B,k++){const a=ch===2?enc.encodeBuffer(L.subarray(i,i+B),R.subarray(i,i+B)):enc.encodeBuffer(L.subarray(i,i+B));if(a.length)parts.push(new Uint8Array(a.buffer?a.buffer.slice(a.byteOffset,a.byteOffset+a.length):a));if(k%30===0){prog(.35+.65*i/n,'Mengubah ke MP3…');await tick()}}
+  const e=enc.flush();if(e.length)parts.push(new Uint8Array(e.buffer?e.buffer.slice(e.byteOffset,e.byteOffset+e.length):e));return new Blob(parts,{type:'audio/mpeg'})}
+$('go').onclick=async()=>{if(S.busy||!S.buf)return;S.busy=true;stopPlay();$('go').disabled=true;$('res').classList.add('hidden');
+  try{prog(.05,'Menyiapkan suara…');await tick();const{chs,sr}=await prepare();prog(.3,'Mengonversi…');await tick();const i16=chs.map(toI16);let blob;
+    if(S.fmt==='wav')blob=wav(i16,sr);else{try{blob=await mp3(i16,sr,S.kbps)}catch(e){if(e&&e.message==='lame'){$('msg').textContent='Encoder MP3 gagal dimuat (butuh internet, atau taruh lame.min.js di shared/vendor/). Pilih WAV sebagai gantinya.';UI.toast('Encoder MP3 gagal dimuat — coba WAV','err');return}throw e}}
+    if(S.url)URL.revokeObjectURL(S.url);S.url=URL.createObjectURL(blob);S.out={blob,name:`${S.name}${S.ext===S.fmt?'-baru':''}.${S.fmt}`};prog(1,`Selesai ✓ ${(blob.size/1048576).toFixed(2)} MB`);
+    $('au').src=S.url;$('dl').textContent=`⬇️ Unduh ${S.fmt.toUpperCase()} (${blob.size>1048576?(blob.size/1048576).toFixed(1)+' MB':Math.round(blob.size/1024)+' KB'})`;$('res').classList.remove('hidden')}
+  catch(e){console.error(e);$('msg').textContent='Gagal mengonversi: '+(e&&e.message||e)+'. Coba kualitas/sample rate lebih rendah atau potong bagian yang lebih pendek.';UI.toast('Konversi gagal','err')}
+  finally{S.busy=false;$('go').disabled=false}};
+$('dl').onclick=()=>{if(!S.out)return;const a=document.createElement('a');a.href=S.url;a.download=S.out.name;document.body.appendChild(a);a.click();a.remove()};
+</script>
+</body>
+</html>

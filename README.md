@@ -6,6 +6,7 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 
 | Tool | Status | Link |
 |------|--------|------|
+| 🎧 Video ke MP3 / WAV | ✅ Live (MP3 butuh lamejs, lihat shared/vendor) | [Buka](tools/video-ke-audio/index.html) |
 | 🎞️ Video Teks Animasi | ✅ Live | [Buka](tools/motion-teks/index.html) |
 | 📌 PinStudio | ✅ Live | [Buka](tools/pinstudio/index.html) |
 | ✂️ BG Remover | ✅ Live (Chroma Key + AI) | [Buka](tools/bg-remover/index.html) |
@@ -49,6 +50,7 @@ cicipi/
 ├── assets/logo.png
 ├── shared/                 ← core.js, design-system.css, tools.js (daftar tool), imgtools.js (pipet + hapus latar), studio.js + studio-presets.js (mesin kanvas)
 └── tools/
+    ├── video-ke-audio/     ← ekstrak suara video → MP3/WAV
     ├── motion-teks/        ← video teks animasi (shared/motion.js)
     ├── pinstudio/
     ├── bg-remover/
