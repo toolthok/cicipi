@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mixer Suara + Musik — CISIPi</title>
+<meta name="description" content="Gabungkan voice-over dengan musik latar. Musik otomatis mengecil saat ada yang bicara (ducking). Ekspor MP3 atau WAV, gratis di browser.">
+<meta property="og:title" content="Mixer Suara + Musik — CISIPi">
+<meta property="og:description" content="Gabungkan voice-over dengan musik latar. Musik otomatis mengecil saat ada yang bicara (ducking). Ekspor MP3 atau WAV, gratis di browser.">
+<meta property="og:image" content="../../assets/logo.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.times{display:flex;justify-content:space-between;font:700 12px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}.times b{color:var(--text)}
+.seglist{max-height:260px;overflow:auto;margin-top:10px}.segrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--bg);font-size:12px}
+.segrow.off{opacity:.4}.segrow span{flex:1}.segrow button{background:none;border:0;color:var(--text);cursor:pointer;font-size:15px;padding:2px 6px}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">🎚️ Mixer Suara + Musik</div><div style="width:80px"></div></div>
+<main class="tool-main">
+<div class="two-col"><div class="card">
+  <div class="aud-step" style="margin-top:0">1 · Suara (voice-over)</div>
+  <div class="row"><button class="btn secondary" id="bv">📂 Pilih suara</button><span class="small muted" id="lv">belum ada file</span></div><input type="file" id="fv" accept="audio/*,video/*" class="hidden">
+  <canvas id="wv" class="aud-wf" width="1000" height="60" style="height:60px;margin-top:8px"></canvas>
+  <div class="aud-step">2 · Musik latar</div>
+  <div class="row"><button class="btn secondary" id="bm">📂 Pilih musik</button><span class="small muted" id="lm">belum ada file</span></div><input type="file" id="fm" accept="audio/*,video/*" class="hidden">
+  <canvas id="wm" class="aud-wf" width="1000" height="60" style="height:60px;margin-top:8px"></canvas>
+  <div class="aud-step">3 · Hasil campuran</div>
+  <canvas id="wx" class="aud-wf" width="1000" height="110"></canvas><p class="hint">Garis biru = volume musik. Turun otomatis saat ada suara bicara.</p>
+  <div class="row"><button class="btn secondary" id="pl">▶ Dengarkan mix</button><span class="small muted" id="info"></span></div>
+</div><div class="card">
+  <div class="aud-step" style="margin-top:0">Volume</div>
+  <label>Suara: <span id="gvV">100</span>%</label><input type="range" id="gv" min="0" max="200" value="100">
+  <label>Musik: <span id="gmV">30</span>%</label><input type="range" id="gm" min="0" max="100" value="30">
+  <div class="aud-step">Musik mengecil saat ada suara (ducking)</div>
+  <label><input type="checkbox" id="dk" checked> Aktifkan</label>
+  <label>Seberapa kecil: <span id="daV">70</span>%</label><input type="range" id="da" min="0" max="100" value="70">
+  <label>Naik lagi setelah bicara</label><select id="rl"><option value=".9">Halus (0,9 dtk)</option><option value=".6" selected>Normal (0,6 dtk)</option><option value=".3">Cepat (0,3 dtk)</option></select>
+  <label>Batas deteksi suara: <span id="thV">-40</span> dB</label><input type="range" id="th" min="-65" max="-15" value="-40">
+  <div class="aud-step">Susunan waktu</div>
+  <label>Musik mulai lebih dulu: <span id="inV">0</span> dtk</label><input type="range" id="intro" min="0" max="10" step=".5" value="0">
+  <label>Musik lanjut setelah suara selesai: <span id="tlV">2</span> dtk</label><input type="range" id="tail" min="0" max="10" step=".5" value="2">
+  <label>Fade-out musik di akhir: <span id="foV">2</span> dtk</label><input type="range" id="fo" min="0" max="6" step=".5" value="2">
+  <label><input type="checkbox" id="loop" checked> Ulang musik jika lebih pendek dari suara</label>
+  <div id="op"></div><div class="aud-est" id="est"></div>
+  <button class="btn block mt" id="go">🎚️ Ekspor mix</button><div id="pr"></div>
+</div></div>
+</main>
+<script src="../../shared/core.js"></script>
+<script src="../../shared/audiotools.js"></script>
+<script>
+
+const{UI,$}=window.CISIPI,A=window.CISIPI.aud;
+const S={v:null,m:null,F:null,mix:null,stop:null,tm:0};const op=A.outPanel($('op')),pr=A.progress($('pr'));
+const setSlot=async(k,f)=>{if(!f)return;UI.toast('Membaca suara…','info');let b;try{b=await A.decode(f)}catch(e){UI.toast('Browser tidak bisa membaca file ini','err');return}
+  S[k]=b;$(k==='v'?'lv':'lm').textContent=`${f.name} · ${A.fmtT(b.duration)}`;A.drawWave($(k==='v'?'wv':'wm'),A.peaks(b.getChannelData(0)),b.duration);
+  if(k==='v'){S.F=A.frames(A.mixMono(A.chans(b)),b.sampleRate);$('th').value=A.autoThreshold(S.F.db);$('thV').textContent=$('th').value}
+  if(S.v&&S.m&&S.v.sampleRate!==S.m.sampleRate)UI.toast('Sample rate berbeda — disamakan otomatis','info');sched()};
+$('bv').onclick=()=>$('fv').click();$('bm').onclick=()=>$('fm').click();$('fv').onchange=e=>{setSlot('v',e.target.files[0]);e.target.value=''};$('fm').onchange=e=>{setSlot('m',e.target.files[0]);e.target.value=''};
+const labels=[['gv','gvV'],['gm','gmV'],['da','daV'],['th','thV'],['intro','inV'],['tail','tlV'],['fo','foV']];
+labels.forEach(([a,b])=>$(a).addEventListener('input',e=>{$(b).textContent=e.target.value;sched()}));['dk','rl','loop'].forEach(i=>$(i).onchange=sched);op.onChange(()=>est());
+function sched(){clearTimeout(S.tm);S.tm=setTimeout(build,350)}
+function build(){stopP();if(!S.v||!S.m||!S.F){S.mix=null;$('info').textContent='Pilih suara dan musik dulu.';return}
+  const sr=S.v.sampleRate,vc=A.chans(S.v),mc=A.chans(S.m),vL=vc[0],vR=vc[1]||vc[0],mL=mc[0],mR=mc[1]||mc[0],hop=.01,h=Math.round(sr*hop),
+    intro=Math.round(+$('intro').value*sr),tail=Math.round(+$('tail').value*sr),total=intro+vL.length+tail,nf=Math.ceil(total/h)+3,raw=new Float32Array(nf),shift=Math.round(intro/h),th=+$('th').value;
+  for(let f=0;f<S.F.db.length&&f+shift<nf;f++)raw[f+shift]=S.F.db[f]>th?1:0;
+  const att=.12,rel=+$('rl').value,duck=$('dk').checked?+$('da').value/100:0,gain=new Float32Array(nf);let e=0;
+  for(let f=0;f<nf;f++){const t=raw[f],k=1-Math.exp(-hop/(t>e?att:rel));e+=(t-e)*k;gain[f]=1-duck*e}
+  const gv=+$('gv').value/100,gm=+$('gm').value/100,foN=Math.round(+$('fo').value*sr),loop=$('loop').checked,L=new Float32Array(total),R=new Float32Array(total);let pk=0;
+  for(let i=0;i<total;i++){const fi=i/h,f0=fi|0,fr=fi-f0,g=gain[f0]*(1-fr)+gain[f0+1]*fr;let mi=i;if(mi>=mL.length){mi=loop?mi%mL.length:-1}
+    const ml=mi>=0?mL[mi]:0,mr=mi>=0?mR[mi]:0,rem=total-i,fo=foN>0&&rem<foN?rem/foN:1,mg=gm*g*fo,vi=i-intro,vl=vi>=0&&vi<vL.length?vL[vi]:0,vr=vi>=0&&vi<vL.length?vR[vi]:0;
+    const a=vl*gv+ml*mg,b=vr*gv+mr*mg;L[i]=a;R[i]=b;const m=Math.max(Math.abs(a),Math.abs(b));if(m>pk)pk=m}
+  if(pk>.99){const k=.97/pk;for(let i=0;i<total;i++){L[i]*=k;R[i]*=k}}
+  const pts=[];for(let x=0;x<1000;x++)pts.push(gain[Math.min(nf-1,Math.floor(x/999*(nf-4)))]);
+  S.mix={chs:[L,R],sr,dur:total/sr};A.drawWave($('wx'),A.peaks(L),S.mix.dur,null,[{y:pts,color:'#00e5ff'}]);$('info').textContent=`Durasi mix ${A.fmtT(S.mix.dur)}`+(pk>.99?' · volume diturunkan otomatis agar tidak pecah':'');est()}
+function est(){if(S.mix)$('est').innerHTML=op.estimate(S.mix.dur,S.mix.sr,2)}
+function stopP(){if(S.stop){try{S.stop.onended=null;S.stop.stop()}catch(e){}S.stop=null}$('pl').textContent='▶ Dengarkan mix'}
+$('pl').onclick=()=>{if(S.stop){stopP();return}if(!S.mix){build();if(!S.mix)return}const ac=A.ctx(),ab=ac.createBuffer(2,S.mix.chs[0].length,S.mix.sr);ab.copyToChannel(S.mix.chs[0],0);ab.copyToChannel(S.mix.chs[1],1);
+  const s=ac.createBufferSource();s.buffer=ab;s.connect(ac.destination);s.start();S.stop=s;$('pl').textContent='⏹ Berhenti';s.onended=()=>{S.stop=null;$('pl').textContent='▶ Dengarkan mix'}};
+$('go').onclick=async()=>{if(!S.mix){build();if(!S.mix){UI.toast('Pilih suara dan musik dulu','warn');return}}clearTimeout(S.tm);if(!S.mix)return;$('go').disabled=true;pr.reset();const o=op.get();
+  try{pr.set(.1,'Mengonversi…');const blob=await A.render(S.mix.chs.map(c=>c.slice()),S.mix.sr,o,p=>pr.set(.1+.9*p,'Mengubah ke MP3…'));pr.done(blob,`mix-suara-musik.${o.fmt}`)}catch(e){console.error(e);pr.msg(A.errMsg(e));UI.toast('Gagal','err')}finally{$('go').disabled=false}};
+
+</script>
+</body>
+</html>

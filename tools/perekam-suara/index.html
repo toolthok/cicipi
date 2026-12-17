@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Perekam Suara — CISIPi</title>
+<meta name="description" content="Rekam suara dari mikrofon, otomatis potong hening dan hapus jeda panjang, lalu simpan MP3 atau WAV. Gratis, diproses di browser.">
+<meta property="og:title" content="Perekam Suara — CISIPi">
+<meta property="og:description" content="Rekam suara dari mikrofon, otomatis potong hening dan hapus jeda panjang, lalu simpan MP3 atau WAV. Gratis, diproses di browser.">
+<meta property="og:image" content="../../assets/logo.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.times{display:flex;justify-content:space-between;font:700 12px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}.times b{color:var(--text)}
+.seglist{max-height:260px;overflow:auto;margin-top:10px}.segrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--bg);font-size:12px}
+.segrow.off{opacity:.4}.segrow span{flex:1}.segrow button{background:none;border:0;color:var(--text);cursor:pointer;font-size:15px;padding:2px 6px}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">🎙️ Perekam Suara</div><div style="width:80px"></div></div>
+<main class="tool-main">
+<div class="two-col"><div class="card">
+  <div class="aud-step" style="margin-top:0">Rekam</div>
+  <div style="text-align:center;margin:8px 0"><div id="tm" style="font:800 40px var(--font-head)">0:00.0</div><div class="small muted" id="stt">Siap merekam</div></div>
+  <canvas id="mt" width="600" height="26" style="width:100%;height:26px;border-radius:8px;background:var(--bg)"></canvas>
+  <div class="row mt" style="justify-content:center"><button class="btn" id="rec">⏺ Rekam</button><button class="btn secondary hidden" id="pz">⏸ Jeda</button><button class="btn secondary hidden" id="stp">⏹ Selesai</button></div>
+  <div class="aud-step">Mikrofon</div>
+  <label><input type="checkbox" id="ns" checked> Peredam noise bawaan HP/browser</label>
+  <label><input type="checkbox" id="ec"> Pembatal gema</label>
+  <label><input type="checkbox" id="ag"> Volume otomatis (AGC)</label>
+  <p class="hint">Perekam butuh halaman aman (https atau localhost) dan izin mikrofon. Pakai headset bila bisa agar suara lebih bersih.</p>
+</div><div class="card" id="after"><div class="hint" id="empty">Hasil rekaman muncul di sini setelah kamu menekan Selesai.</div>
+  <div id="rs" class="hidden">
+    <canvas id="wf" class="aud-wf" width="1000" height="110"></canvas><div class="times"><span>Durasi asli <b id="tA">0:00.0</b></span><span>Setelah dibersihkan <b id="tB">0:00.0</b></span></div>
+    <div class="row mt"><button class="btn secondary" id="pv">▶ Dengarkan hasil</button><button class="btn ghost" id="again">🗑️ Rekam ulang</button></div>
+    <div class="aud-step">Bersihkan</div>
+    <label><input type="checkbox" id="tr" checked> Potong hening di awal &amp; akhir</label>
+    <label><input type="checkbox" id="rp"> Hapus jeda panjang di tengah</label>
+    <label>Jeda yang dibuang mulai dari: <span id="mpV">1.0</span> dtk</label><input type="range" id="mp" min="4" max="30" value="10">
+    <label>Batas hening: <span id="thV">-40</span> dB <button class="btn small ghost" id="auto">Otomatis</button></label><input type="range" id="th" min="-65" max="-15" value="-40">
+    <div id="op"></div><div class="aud-est" id="est"></div><button class="btn block mt" id="go">💾 Simpan rekaman</button><div id="pr"></div>
+  </div></div></div>
+</main>
+<script src="../../shared/core.js"></script>
+<script src="../../shared/audiotools.js"></script>
+<script>
+
+const{UI,$}=window.CISIPI,A=window.CISIPI.aud;
+const S={mr:null,stream:null,chunks:[],t0:0,acc:0,run:false,raf:0,tm:0,buf:null,F:null,peaks:null,stop:null,proc:null};
+const op=A.outPanel($('op'),{norm:true}),pr=A.progress($('pr'));
+const mime=()=>['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+function meter(an){const cv=$('mt'),x=cv.getContext('2d'),d=new Float32Array(an.fftSize);const loop=()=>{S.raf=requestAnimationFrame(loop);an.getFloatTimeDomainData(d);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const r=Math.sqrt(s/d.length),db=20*Math.log10(r+1e-9),v=Math.max(0,Math.min(1,(db+60)/60));
+  x.clearRect(0,0,cv.width,cv.height);x.fillStyle=v>.9?'#ff4d4d':'#f15bb5';x.fillRect(0,0,cv.width*v,cv.height)};loop()}
+const tick=()=>{const t=S.acc+(S.run?(performance.now()-S.t0)/1000:0);$('tm').textContent=A.fmtT(t)};
+$('rec').onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){UI.toast('Browser ini tidak mendukung perekaman suara','err');return}
+  try{S.stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:$('ns').checked,echoCancellation:$('ec').checked,autoGainControl:$('ag').checked}})}
+  catch(e){UI.toast(e&&e.name==='NotAllowedError'?'Izin mikrofon ditolak. Izinkan di pengaturan browser.':'Mikrofon tidak bisa dipakai (butuh https/localhost).','err');return}
+  const ac=A.ctx(),src=ac.createMediaStreamSource(S.stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);meter(an);S.src=src;
+  S.chunks=[];const m=mime();S.mr=new MediaRecorder(S.stream,m?{mimeType:m}:undefined);S.mr.ondataavailable=e=>e.data.size&&S.chunks.push(e.data);S.mr.onstop=finish;S.mr.start(250);
+  S.acc=0;S.t0=performance.now();S.run=true;clearInterval(S.tm);S.tm=setInterval(tick,100);$('rec').classList.add('hidden');$('pz').classList.remove('hidden');$('stp').classList.remove('hidden');$('stt').textContent='Merekam…';$('rs').classList.add('hidden');$('empty').classList.remove('hidden')};
+$('pz').onclick=()=>{if(S.run){S.mr.pause();S.acc+=(performance.now()-S.t0)/1000;S.run=false;$('pz').textContent='▶ Lanjut';$('stt').textContent='Dijeda'}else{S.mr.resume();S.t0=performance.now();S.run=true;$('pz').textContent='⏸ Jeda';$('stt').textContent='Merekam…'}};
+$('stp').onclick=()=>{if(S.mr&&S.mr.state!=='inactive'){if(S.run)S.acc+=(performance.now()-S.t0)/1000;S.run=false;S.mr.stop()}};
+async function finish(){clearInterval(S.tm);cancelAnimationFrame(S.raf);S.stream.getTracks().forEach(t=>t.stop());try{S.src.disconnect()}catch(e){}$('mt').getContext('2d').clearRect(0,0,600,26);
+  $('rec').classList.remove('hidden');$('pz').classList.add('hidden');$('stp').classList.add('hidden');$('pz').textContent='⏸ Jeda';$('stt').textContent='Siap merekam';
+  const blob=new Blob(S.chunks,{type:S.mr.mimeType||'audio/webm'});if(!blob.size){UI.toast('Rekaman kosong','err');return}
+  try{S.buf=await A.ctx().decodeAudioData(await blob.arrayBuffer())}catch(e){UI.toast('Gagal membaca hasil rekaman','err');return}
+  const m=A.mixMono(A.chans(S.buf));S.F=A.frames(m,S.buf.sampleRate);S.peaks=A.peaks(S.buf.getChannelData(0));$('th').value=A.autoThreshold(S.F.db);$('thV').textContent=$('th').value;
+  $('empty').classList.add('hidden');$('rs').classList.remove('hidden');op.setMono(true);pr.reset();analyse();UI.toast('Rekaman siap — periksa lalu simpan','ok')}
+$('again').onclick=()=>{stopP();S.buf=null;$('rs').classList.add('hidden');$('empty').classList.remove('hidden');$('tm').textContent='0:00.0';pr.reset()};
+/* pembersihan */
+function plan(){const T=S.buf.duration;if(!$('tr').checked&&!$('rp').checked)return[[0,T]];const minSil=$('rp').checked?+$('mp').value/10:T+1,segs=A.speech(S.F,{th:+$('th').value,minSil,pad:.15,minSeg:.12});
+  if(!segs.length)return[[0,T]];if(!$('rp').checked)return[[segs[0][0],segs[segs.length-1][1]]];return segs}
+function analyse(){S.proc=plan();const keep=.3,dur=S.proc.reduce((s,x)=>s+x[1]-x[0],0)+(S.proc.length>1?keep*(S.proc.length-1):0);$('mpV').textContent=(+$('mp').value/10).toFixed(1);$('thV').textContent=$('th').value;
+  $('tA').textContent=A.fmtT(S.buf.duration);$('tB').textContent=A.fmtT(dur);A.drawWave($('wf'),S.peaks,S.buf.duration,S.proc);$('est').innerHTML=op.estimate(dur,S.buf.sampleRate,1)}
+['tr','rp','mp','th'].forEach(i=>$(i).addEventListener('input',()=>{stopP();analyse()}));$('auto').onclick=()=>{$('th').value=A.autoThreshold(S.F.db);analyse()};op.onChange(()=>S.buf&&analyse());
+function stopP(){if(S.stop){S.stop();S.stop=null}$('pv').textContent='▶ Dengarkan hasil'}
+$('pv').onclick=()=>{if(S.stop){stopP();return}$('pv').textContent='⏹ Berhenti';S.stop=A.playSegs(S.buf,S.proc,S.proc.length>1?.3:0,()=>{S.stop=null;$('pv').textContent='▶ Dengarkan hasil'})};
+$('go').onclick=async()=>{if(!S.buf)return;$('go').disabled=true;stopP();pr.reset();const o=op.get(),sr=S.buf.sampleRate,gap=Math.round(.3*sr),chs=A.chans(S.buf),n=chs.length;
+  try{const parts=S.proc.map(([a,b])=>chs.map(c=>c.subarray(Math.floor(a*sr),Math.ceil(b*sr)))),tot=parts.reduce((s,p)=>s+p[0].length,0)+gap*(parts.length-1),out=[...Array(n)].map(()=>new Float32Array(tot));let pos=0;
+    parts.forEach(p=>{for(let c=0;c<n;c++)out[c].set(p[c],pos);pos+=p[0].length+gap});pr.set(.1,'Mengonversi…');const blob=await A.render(out,sr,o,p=>pr.set(.1+.9*p,'Mengubah ke MP3…'));pr.done(blob,`rekaman-${Date.now().toString(36)}.${o.fmt}`)}
+  catch(e){console.error(e);pr.msg(A.errMsg(e));UI.toast('Gagal','err')}finally{$('go').disabled=false}};
+
+</script>
+</body>
+</html>

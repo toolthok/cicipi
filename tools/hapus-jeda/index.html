@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hapus Jeda &amp; Potong Per Kalimat — CISIPi</title>
+<meta name="description" content="Hapus jeda panjang dari rekaman suara atau potong otomatis per kalimat jadi banyak file (ZIP). Gratis, diproses di browser.">
+<meta property="og:title" content="Hapus Jeda &amp; Potong Per Kalimat — CISIPi">
+<meta property="og:description" content="Hapus jeda panjang dari rekaman suara atau potong otomatis per kalimat jadi banyak file (ZIP). Gratis, diproses di browser.">
+<meta property="og:image" content="../../assets/logo.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.times{display:flex;justify-content:space-between;font:700 12px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}.times b{color:var(--text)}
+.seglist{max-height:260px;overflow:auto;margin-top:10px}.segrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--bg);font-size:12px}
+.segrow.off{opacity:.4}.segrow span{flex:1}.segrow button{background:none;border:0;color:var(--text);cursor:pointer;font-size:15px;padding:2px 6px}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">✂️ Hapus Jeda Audio</div><div style="width:80px"></div></div>
+<main class="tool-main">
+<div id="drop" class="dropzone"><div class="ic">✂️</div><b>Pilih rekaman suara atau video</b><p>MP3, WAV, M4A, MP4, WebM — diproses di perangkatmu, tidak diunggah</p><input type="file" id="file" accept="audio/*,video/*"></div>
+<div id="ed" class="hidden"><div class="two-col">
+  <div class="card">
+    <div class="row between"><b id="fname" style="font-size:14px;word-break:break-all"></b><button class="btn small ghost" id="again">Ganti file</button></div>
+    <canvas id="wf" class="aud-wf" width="1000" height="110"></canvas>
+    <div class="times"><span>Total <b id="tT">0:00.0</b></span><span>Bicara <b id="tK">0:00.0</b></span><span>Jeda dibuang <b id="tR">0:00.0</b></span></div>
+    <div class="step3" style="margin:10px 0 0"><p class="hint" style="margin:0" id="cnt"></p></div>
+    <div class="aud-step">Seberapa sensitif</div>
+    <label>Batas hening: <span id="thV">-40</span> dB <button class="btn small ghost" id="auto" style="margin-left:6px">Otomatis</button></label><input type="range" id="th" min="-65" max="-15" value="-40">
+    <p class="hint" style="margin:2px 0 0">Naikkan kalau suara napas/derau ikut terhitung bicara. Turunkan kalau ujung kata terpotong.</p>
+    <label>Jeda minimum yang dibuang: <span id="msV">0.5</span> dtk</label><input type="range" id="ms" min="2" max="20" value="5">
+    <label>Ruang di tepi bicara: <span id="pdV">0.12</span> dtk</label><input type="range" id="pd" min="0" max="40" value="12">
+    <div class="aud-step">Bagian bicara <span class="muted small">(ketuk ✕ untuk mengecualikan)</span></div>
+    <div class="row"><button class="btn small secondary" id="pa">▶ Dengarkan semua</button></div>
+    <div class="seglist" id="sl"></div>
+  </div>
+  <div class="card">
+    <div id="modeBar"></div>
+    <div id="m1"><p class="hint">Semua bagian bicara digabung jadi satu file, jeda panjang dihapus.</p><div class="aud-step" style="margin-top:0">Sisakan jeda pendek antar bagian</div><div class="chips" id="gp"></div></div>
+    <div id="m2" class="hidden"><p class="hint">Setiap bagian bicara menjadi satu file bernomor, dikemas dalam ZIP. Cocok untuk menyiapkan potongan per kalimat.</p>
+      <label>Nama dasar file</label><input id="bn" value="kalimat"><label><input type="checkbox" id="pn" checked> Samakan volume tiap potongan</label></div>
+    <div id="op"></div><div class="aud-est" id="est"></div>
+    <button class="btn block mt" id="go">✂️ Proses</button><div id="pr"></div>
+  </div>
+</div></div>
+</main>
+<script src="../../shared/core.js"></script>
+<script src="../../shared/audiotools.js"></script>
+<script>
+
+const{UI,$,tabs}=window.CISIPI,A=window.CISIPI.aud;
+const S={buf:null,name:'audio',F:null,segs:[],off:new Set(),gap:.15,mode:1,stop:null,peaks:null};
+const op=A.outPanel($('op')),pr=A.progress($('pr'));
+A.dropzone($('drop'),$('file'),fs=>fs[0]&&load(fs[0]));
+$('again').onclick=()=>{stopP();$('drop').classList.remove('hidden');$('ed').classList.add('hidden')};
+async function load(f){const mb=f.size/1048576;if(mb>(innerWidth<900?200:600)&&!confirm(`File ${mb.toFixed(0)} MB cukup besar dan bisa gagal diproses. Tetap lanjut?`))return;
+  UI.toast('Membaca suara…','info');try{S.buf=await A.decode(f)}catch(e){UI.toast('Browser tidak bisa membaca suara dari file ini.','err');return}
+  S.name=f.name.replace(/\.[^.]+$/,'')||'audio';const m=A.mixMono(A.chans(S.buf));S.F=A.frames(m,S.buf.sampleRate);S.peaks=A.peaks(S.buf.getChannelData(0));
+  $('fname').textContent=f.name;$('drop').classList.add('hidden');$('ed').classList.remove('hidden');$('bn').value=S.name.slice(0,24).replace(/\W+/g,'-')||'kalimat';
+  const th=A.autoThreshold(S.F.db);$('th').value=th;pr.reset();op.setMono(S.buf.numberOfChannels<2);analyse();}
+const P=()=>({th:+$('th').value,minSil:+$('ms').value/10,pad:+$('pd').value/100,minSeg:.12});
+function analyse(){S.segs=A.speech(S.F,P());S.off=new Set();$('thV').textContent=$('th').value;$('msV').textContent=(+$('ms').value/10).toFixed(1);$('pdV').textContent=(+$('pd').value/100).toFixed(2);draw()}
+function active(){return S.segs.filter((_,i)=>!S.off.has(i))}
+function draw(){const a=active(),sp=a.reduce((s,x)=>s+x[1]-x[0],0),T=S.buf.duration;A.drawWave($('wf'),S.peaks,T,a);
+  const keepGap=S.mode===1?S.gap*Math.max(0,a.length-1):0;$('tT').textContent=A.fmtT(T);$('tK').textContent=A.fmtT(sp+keepGap);$('tR').textContent=A.fmtT(T-sp-keepGap);
+  $('cnt').textContent=a.length?`${a.length} bagian bicara terdeteksi.`:'Tidak ada bagian bicara — turunkan batas hening.';
+  const sl=$('sl');sl.innerHTML='';S.segs.forEach((s,i)=>{const d=document.createElement('div');d.className='segrow'+(S.off.has(i)?' off':'');d.innerHTML=`<b>${i+1}</b><span>${A.fmtT(s[0])} – ${A.fmtT(s[1])} (${(s[1]-s[0]).toFixed(1)} dtk)</span><button title="Putar">▶</button><button title="Kecualikan">✕</button>`;
+    const [pb,xb]=d.querySelectorAll('button');pb.onclick=()=>{stopP();S.stop=A.playSegs(S.buf,[s],0,()=>{S.stop=null})};xb.onclick=()=>{S.off.has(i)?S.off.delete(i):S.off.add(i);draw()};sl.appendChild(d)});
+  est()}
+function est(){const a=active(),sp=a.reduce((s,x)=>s+x[1]-x[0],0)+(S.mode===1?S.gap*Math.max(0,a.length-1):0);$('est').innerHTML=op.estimate(sp,S.buf.sampleRate,S.buf.numberOfChannels)+(S.mode===2?` · ${a.length} file dalam ZIP`:'')}
+function stopP(){if(S.stop){S.stop();S.stop=null}$('pa').textContent='▶ Dengarkan semua'}
+$('pa').onclick=()=>{if(S.stop){stopP();return}const a=active();if(!a.length)return;$('pa').textContent='⏹ Berhenti';S.stop=A.playSegs(S.buf,a,S.mode===1?S.gap:.4,()=>{S.stop=null;$('pa').textContent='▶ Dengarkan semua'})};
+['th','ms','pd'].forEach(i=>$(i).oninput=()=>{stopP();analyse()});$('auto').onclick=()=>{$('th').value=A.autoThreshold(S.F.db);analyse()};
+const chips=()=>{const b=$('gp');b.innerHTML='';[[0,'Tanpa jeda'],[.15,'0,15 dtk'],[.3,'0,3 dtk'],[.5,'0,5 dtk']].forEach(([v,l])=>{const c=document.createElement('span');c.className='chip'+(S.gap===v?' on':'');c.textContent=l;c.onclick=()=>{S.gap=v;chips();draw()};b.appendChild(c)})};chips();
+tabs($('modeBar'),[['1','🎙️ Satu file'],['2','📦 Per kalimat']],{1:$('m1'),2:$('m2')},id=>{S.mode=+id;draw()},'1');op.onChange(est);
+const slice=(a,b)=>{const sr=S.buf.sampleRate;return A.chans(S.buf).map(c=>c.subarray(Math.floor(a*sr),Math.min(c.length,Math.ceil(b*sr))))};
+$('go').onclick=async()=>{const a=active();if(!a.length){UI.toast('Tidak ada bagian bicara untuk diproses','warn');return}$('go').disabled=true;stopP();pr.reset();const o=op.get(),sr=S.buf.sampleRate,ext=o.fmt;
+  try{if(S.mode===1){const n=S.buf.numberOfChannels,gapN=Math.round(S.gap*sr),parts=a.map(([x,y])=>slice(x,y)),tot=parts.reduce((s,p)=>s+p[0].length,0)+gapN*(a.length-1),out=[...Array(n)].map(()=>new Float32Array(tot));let pos=0;
+      parts.forEach((p,k)=>{for(let c=0;c<n;c++)out[c].set(p[c],pos);pos+=p[0].length+gapN});pr.set(.1,'Mengonversi…');const blob=await A.render(out,sr,o,p=>pr.set(.1+.9*p,'Mengubah ke MP3…'));pr.done(blob,`${S.name}-tanpa-jeda.${ext}`)}
+    else{const files=[],base=($('bn').value.trim()||'kalimat').replace(/[^\w-]+/g,'-'),pad=String(a.length).length<3?3:String(a.length).length;
+      for(let i=0;i<a.length;i++){let ch=slice(a[i][0],a[i][1]).map(c=>c.slice());const oo={...o,norm:o.norm||$('pn').checked};const blob=await A.render(ch,sr,oo);files.push({name:`${base}-${String(i+1).padStart(pad,'0')}.${ext}`,data:new Uint8Array(await blob.arrayBuffer())});pr.set((i+1)/a.length,`Memproses ${i+1} / ${a.length}…`);await A.tick()}
+      pr.done(A.zip(files),`${base}-potongan.zip`,`⬇️ Unduh ZIP (${files.length} file)`)}}
+  catch(e){console.error(e);pr.msg(A.errMsg(e));UI.toast('Gagal memproses','err')}finally{$('go').disabled=false}};
+
+</script>
+</body>
+</html>

@@ -6,6 +6,10 @@ Platform tool gratis untuk content creator. Semua tool berjalan di browser, tanp
 
 | Tool | Status | Link |
 |------|--------|------|
+| ✂️ Hapus Jeda & Potong Kalimat | ✅ Live | [Buka](tools/hapus-jeda/index.html) |
+| 🎚️ Mixer Suara + Musik | ✅ Live | [Buka](tools/mixer-suara/index.html) |
+| 🎙️ Perekam Suara | ✅ Live | [Buka](tools/perekam-suara/index.html) |
+| 🔗 Gabung & Potong Audio | ✅ Live | [Buka](tools/gabung-audio/index.html) |
 | 🎧 Video ke MP3 / WAV | ✅ Live (MP3 butuh lamejs, lihat shared/vendor) | [Buka](tools/video-ke-audio/index.html) |
 | 🎞️ Video Teks Animasi | ✅ Live | [Buka](tools/motion-teks/index.html) |
 | 📌 PinStudio | ✅ Live | [Buka](tools/pinstudio/index.html) |
@@ -48,7 +52,7 @@ satu tab untuk manual, satu tab untuk AI. Tab AI menjalankan alur salin-prompt �
 cicipi/
 ├── index.html              ← Landing page (hero + tool cards)
 ├── assets/logo.png
-├── shared/                 ← core.js, design-system.css, tools.js (daftar tool), imgtools.js (pipet + hapus latar), studio.js + studio-presets.js (mesin kanvas)
+├── shared/                 ← audiotools.js (modul audio: jeda, MP3/WAV, ZIP), core.js, design-system.css, tools.js (daftar tool), imgtools.js (pipet + hapus latar), studio.js + studio-presets.js (mesin kanvas)
 └── tools/
     ├── video-ke-audio/     ← ekstrak suara video → MP3/WAV
     ├── motion-teks/        ← video teks animasi (shared/motion.js)

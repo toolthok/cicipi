@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gabung &amp; Potong Audio — CISIPi</title>
+<meta name="description" content="Gabungkan banyak file audio atau video jadi satu: atur urutan, potong tiap file, beri jeda atau crossfade. Ekspor MP3 atau WAV, gratis di browser.">
+<meta property="og:title" content="Gabung &amp; Potong Audio — CISIPi">
+<meta property="og:description" content="Gabungkan banyak file audio atau video jadi satu: atur urutan, potong tiap file, beri jeda atau crossfade. Ekspor MP3 atau WAV, gratis di browser.">
+<meta property="og:image" content="../../assets/logo.png">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<link rel="stylesheet" href="../../shared/design-system.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+.times{display:flex;justify-content:space-between;font:700 12px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}.times b{color:var(--text)}
+.seglist{max-height:260px;overflow:auto;margin-top:10px}.segrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--bg);font-size:12px}
+.segrow.off{opacity:.4}.segrow span{flex:1}.segrow button{background:none;border:0;color:var(--text);cursor:pointer;font-size:15px;padding:2px 6px}
+</style>
+</head>
+<body>
+<div class="tool-header"><a href="../../index.html" class="tool-back">‹ Kembali</a><div class="tool-title">🔗 Gabung &amp; Potong Audio</div><div style="width:80px"></div></div>
+<main class="tool-main">
+<div class="two-col"><div class="card">
+  <div id="drop" class="dropzone" style="padding:22px 12px"><b style="font-size:16px">➕ Tambah file audio / video</b><p>bisa pilih banyak sekaligus</p><input type="file" id="file" multiple accept="audio/*,video/*"></div>
+  <div id="list" class="mt"></div><p class="hint" id="empty">Belum ada file. Tambahkan minimal dua.</p>
+</div><div class="card">
+  <div class="aud-step" style="margin-top:0">Sambungan antar file</div><div class="chips" id="jn"></div>
+  <label class="mt"><input type="checkbox" id="eq"> Samakan volume tiap file</label>
+  <div id="op"></div><div class="aud-est" id="est"></div>
+  <button class="btn block mt" id="go">🔗 Gabungkan</button><div id="pr"></div>
+</div></div>
+</main>
+<script src="../../shared/core.js"></script>
+<script src="../../shared/audiotools.js"></script>
+<script>
+
+const{UI,$}=window.CISIPI,A=window.CISIPI.aud;
+const S={items:[],join:['Langsung',0,'gap'],stop:null,uid:0};const op=A.outPanel($('op')),pr=A.progress($('pr'));
+const JOINS=[['Langsung',0,'gap'],['Jeda 0,5 dtk',.5,'gap'],['Jeda 1 dtk',1,'gap'],['Crossfade 0,5 dtk',.5,'xf'],['Crossfade 1 dtk',1,'xf'],['Crossfade 2 dtk',2,'xf']];
+A.dropzone($('drop'),$('file'),async fs=>{for(const f of fs){UI.toast('Membaca '+f.name+'…','info');try{const b=await A.decode(f);S.items.push({id:++S.uid,name:f.name,buf:b,peaks:A.peaks(b.getChannelData(0)),st:0,en:b.duration,open:false})}catch(e){UI.toast('Tidak bisa membaca '+f.name,'err')}}render()});
+const chips=()=>{const b=$('jn');b.innerHTML='';JOINS.forEach(j=>{const c=document.createElement('span');c.className='chip'+(S.join===j?' on':'');c.textContent=j[0];c.onclick=()=>{S.join=j;chips();est()};b.appendChild(c)})};chips();
+function stopP(){if(S.stop){S.stop();S.stop=null}render(true)}
+function total(){const it=S.items;if(!it.length)return 0;const[,sec,type]=S.join;let t=it.reduce((s,x)=>s+(x.en-x.st),0);if(it.length>1){t+=type==='gap'?sec*(it.length-1):-Math.min(sec,...it.map(x=>(x.en-x.st)/2))*(it.length-1)}return Math.max(0,t)}
+function est(){const sr=S.items[0]?S.items[0].buf.sampleRate:44100,ch=S.items.some(x=>x.buf.numberOfChannels>1)?2:1;op.setMono(ch<2);$('est').innerHTML=S.items.length?`Durasi hasil <b>${A.fmtT(total())}</b> · `+op.estimate(total(),sr,ch):''}
+function render(keepOpen){const L=$('list');L.innerHTML='';$('empty').style.display=S.items.length?'none':'';
+  S.items.forEach((it,i)=>{const d=document.createElement('div');d.className='segrow';d.style.cssText='display:block;padding:10px';
+    d.innerHTML=`<div class="row between"><b style="word-break:break-all">${i+1}. ${it.name.replace(/</g,'&lt;')}</b><span class="muted">${A.fmtT(it.en-it.st)} dari ${A.fmtT(it.buf.duration)}</span></div><canvas class="aud-wf" width="1000" height="40" style="height:40px;margin:6px 0"></canvas>
+    <div class="row"><button data-a="p">▶</button><button data-a="u">↑</button><button data-a="d">↓</button><button data-a="t">✂️ Potong</button><span style="flex:1"></span><button data-a="x">✕</button></div>
+    <div class="${it.open?'':'hidden'}" data-t><label>Mulai: <span data-sv>${A.fmtT(it.st)}</span></label><input type="range" data-s min="0" max="1000" value="${Math.round(it.st/it.buf.duration*1000)}"><label>Selesai: <span data-ev>${A.fmtT(it.en)}</span></label><input type="range" data-e min="0" max="1000" value="${Math.round(it.en/it.buf.duration*1000)}"></div>`;
+    const cv=d.querySelector('canvas'),draw=()=>A.drawWave(cv,it.peaks,it.buf.duration,[[it.st,it.en]]);draw();
+    d.querySelector('[data-s]').oninput=e=>{const v=Math.min(+e.target.value,+d.querySelector('[data-e]').value-5);e.target.value=v;it.st=v/1000*it.buf.duration;d.querySelector('[data-sv]').textContent=A.fmtT(it.st);draw();est()};
+    d.querySelector('[data-e]').oninput=e=>{const v=Math.max(+e.target.value,+d.querySelector('[data-s]').value+5);e.target.value=v;it.en=v/1000*it.buf.duration;d.querySelector('[data-ev]').textContent=A.fmtT(it.en);draw();est()};
+    d.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+      if(a==='x'){S.items.splice(i,1);stopP()}else if(a==='u'&&i>0){[S.items[i-1],S.items[i]]=[S.items[i],S.items[i-1]];render()}else if(a==='d'&&i<S.items.length-1){[S.items[i+1],S.items[i]]=[S.items[i],S.items[i+1]];render()}
+      else if(a==='t'){it.open=!it.open;d.querySelector('[data-t]').classList.toggle('hidden',!it.open)}
+      else if(a==='p'){if(S.stop){S.stop();S.stop=null;render();return}b.textContent='⏹';S.stop=A.playSegs(it.buf,[[it.st,it.en]],0,()=>{S.stop=null;b.textContent='▶'})}});L.appendChild(d)});est()}
+op.onChange(est);
+$('go').onclick=async()=>{const it=S.items;if(it.length<2){UI.toast('Tambahkan minimal dua file','warn');return}$('go').disabled=true;stopP();pr.reset();const o=op.get();
+  try{const N=it.some(x=>x.buf.numberOfChannels>1)?2:1,sr=it[0].buf.sampleRate,[,sec,type]=S.join,xf=type==='xf'?Math.round(Math.min(sec,...it.map(x=>(x.en-x.st)/2))*sr):0,gap=type==='gap'?Math.round(sec*sr):0;
+    const parts=it.map(x=>{let ch=A.chans(x.buf).map(c=>c.slice(Math.floor(x.st*sr),Math.ceil(x.en*sr)));if(ch.length<N)ch=[ch[0],ch[0]];else ch=ch.slice(0,N);if($('eq').checked)A.normalize(ch,.9);return ch});
+    const tot=parts.reduce((s,p)=>s+p[0].length,0)+gap*(parts.length-1)-xf*(parts.length-1),out=[...Array(N)].map(()=>new Float32Array(Math.max(1,tot)));let pos=0;
+    parts.forEach((p,k)=>{const len=p[0].length;for(let c=0;c<N;c++){const dst=out[c],src=p[c];for(let j=0;j<len;j++){let g=1;if(k>0&&j<xf)g*=Math.sin(j/xf*Math.PI/2);if(k<parts.length-1&&j>=len-xf)g*=Math.cos((j-(len-xf))/xf*Math.PI/2);dst[pos+j]+=src[j]*g}}pos+=len-xf+gap});
+    pr.set(.1,'Mengonversi…');const blob=await A.render(out,sr,o,p=>pr.set(.1+.9*p,'Mengubah ke MP3…'));pr.done(blob,`gabungan.${o.fmt}`)}
+  catch(e){console.error(e);pr.msg(A.errMsg(e));UI.toast('Gagal','err')}finally{$('go').disabled=false}};
+
+</script>
+</body>
+</html>
